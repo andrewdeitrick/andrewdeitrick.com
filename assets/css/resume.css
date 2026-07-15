@@ -127,11 +127,11 @@ main,
 }
 
 .resume-hero {
-  padding: clamp(5rem, 11vw, 9rem) 0 clamp(4rem, 8vw, 7rem);
+  padding: clamp(3.75rem, 7vw, 6rem) 0 clamp(4.5rem, 8vw, 7rem);
 }
 
 .hero-kicker {
-  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -146,18 +146,19 @@ main,
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
-  gap: clamp(3rem, 10vw, 8rem);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.72fr);
+  gap: clamp(3rem, 8vw, 7rem);
+  align-items: start;
 }
 
 .hero-grid h1 {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(4.6rem, 11vw, 9.5rem);
+  font-size: clamp(3rem, 5.75vw, 5.25rem);
   font-weight: 400;
-  letter-spacing: -0.075em;
-  line-height: 0.78;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  white-space: nowrap;
 }
 
 .hero-intro {
@@ -186,39 +187,6 @@ main,
   font-weight: 700;
   letter-spacing: 0.1em;
   text-decoration: none;
-  text-transform: uppercase;
-}
-
-.hero-facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: clamp(5rem, 11vw, 9rem) 0 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.hero-facts div {
-  padding: 1.8rem 2rem 1.8rem 0;
-}
-
-.hero-facts div + div {
-  padding-left: 2rem;
-  border-left: 1px solid var(--line);
-}
-
-.hero-facts dt {
-  margin-bottom: 0.35rem;
-  font-family: var(--serif);
-  font-size: clamp(1.85rem, 3vw, 2.7rem);
-  line-height: 1;
-}
-
-.hero-facts dd {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -486,33 +454,15 @@ main,
   }
 
   .hero-grid {
-    gap: 3.5rem;
+    gap: 2.5rem;
   }
 
   .hero-grid h1 {
-    font-size: clamp(4rem, 21vw, 7rem);
+    font-size: clamp(2.75rem, 12vw, 4rem);
   }
 
   .hero-intro {
     max-width: 540px;
-  }
-
-  .hero-facts {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-facts div,
-  .hero-facts div + div {
-    padding: 1.25rem 0;
-    border-left: 0;
-  }
-
-  .hero-facts div + div {
-    border-top: 1px solid var(--faint);
-  }
-
-  .hero-facts dt {
-    font-size: 1.8rem;
   }
 
   .resume-section {
@@ -613,16 +563,7 @@ main,
   }
 
   .hero-grid h1 {
-    font-size: 48pt;
-  }
-
-  .hero-facts {
-    margin-top: 0.35in;
-  }
-
-  .hero-facts div {
-    padding-top: 0.15in;
-    padding-bottom: 0.15in;
+    font-size: 34pt;
   }
 
   .resume-section {
