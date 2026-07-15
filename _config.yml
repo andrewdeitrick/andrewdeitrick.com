@@ -1,7 +1,7 @@
 title: Andrew Deitrick
 description: >-
-  Andrew Deitrick delivers custom software engineering and AI implementation
-  solutions for businesses ready to operate at the next level.
+  Staff-level software engineer with 15+ years of experience building payments,
+  operational software, AI-enabled systems, and engineering teams.
 url: "https://andrewdeitrick.com"
 author:
   name: Andrew Deitrick
@@ -19,7 +19,7 @@ defaults:
       path: ""
     values:
       layout: default
-      image: /andrew-black.png
+      image: /assets/og-resume.png
   - scope:
       path: ""
       type: posts
@@ -30,3 +30,11 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
+  - _archive
+  - _posts
+  - blog
+  - conductor-playground
+  - docs
+  - left
+  - poignant-guide
+  - right
