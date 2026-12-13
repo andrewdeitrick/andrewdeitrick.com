@@ -109,16 +109,25 @@
 }
 .command.active::after { align-self:center }
 @keyframes blink { 55% { opacity:0 } }
-#project-list, .directory {
-  display:flex; align-items:center; gap:1.4ch; margin:.06em 0 .2em;
-  animation:listed .21s ease-out; flex-wrap:wrap; row-gap:0;
+.directory {
+  display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:center;
+  column-gap:1.4ch; margin:.06em 0 .2em; animation:listed .21s ease-out;
 }
 @keyframes listed { from { opacity:0; transform:translateY(3px) } }
-#preview,.directory button { color:#89baff; font-weight:700; padding:.09em 0; gap:.54ch }
-#preview .glyph,.directory button .glyph { width:1.03em; height:1.03em; fill:#36c1fa33 }
-#preview:hover,.directory button:hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
-#project-list p,.directory p { color:#9ba5bb; font-size:.9em }
-#project-list p::before,.directory p::before { content:"# " }
+.directory :is(a,button) {
+  display:inline-flex; align-items:center; justify-self:start;
+  color:#89baff; font-weight:700; padding:.09em 0; gap:.54ch;
+}
+.directory .guide { color:var(--ice) }
+.directory .glyph { width:1.03em; height:1.03em; fill:#36c1fa33 }
+.directory .external { width:.78em; height:.78em; fill:none }
+.directory :is(a,button):hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
+.directory p { color:#9ba5bb; font-size:.9em }
+.directory p::before { content:"# " }
+@container (max-width:37rem) {
+  .directory { grid-template-columns:minmax(0,1fr) }
+  .directory p { margin-bottom:.28em }
+}
 #shell-form { align-items:center }
 .entry { position:relative; flex:1; min-width:0 }
 #prompt { width:100%; color:white; caret-color:#95eaff; height:1.48em }
@@ -207,7 +216,7 @@
   #login { font-size:.79rem; text-overflow:ellipsis; overflow:hidden }
   #terminal { font-size:1rem }
   .project-title span { display:none }
-  #project-list p,.directory p { font-size:.82rem }
+  .directory p { font-size:.82rem }
   .help { grid-template-columns:1fr; gap:0; font-size:.9rem }
   .help span { margin-bottom:.35rem }
   .shell-tools [data-tip]:first-child::before { left:-.32rem; transform:none }
@@ -237,7 +246,7 @@
   #shell-form { display:flex }
   #terminal { line-height:1.27; font-size:.875rem }
   #shell-form,.command { min-height:1.35em }
-  #project-list p,.directory p { display:none }
+  .directory p { display:none }
   .shell-tools { padding:.15rem .36rem .24rem }
   .console { inset:1.65rem 2% 2.45rem }
   .window-title .geometry { display:none }
@@ -283,7 +292,7 @@
 }
 @media(prefers-reduced-motion:reduce) {
   #visit-notice { transform:none !important }
-  #project-list,.directory, .command.active::after, .entry::after { animation:none !important }
+  .directory, .command.active::after, .entry::after { animation:none !important }
 }
 #visit-notice:focus-within { animation-play-state:paused }
 @media(hover:hover) {

@@ -1,5 +1,5 @@
 import {shot,lidTop,focalLength} from './sequence.js?v=30';
-import {renderIntro,resetIntro} from './workspace.js?v=29';
+import {renderIntro,resetIntro} from './workspace.js?v=31';
 import {endTime} from './commands.js?v=26';
 
 const passage=document.querySelector('.passage');

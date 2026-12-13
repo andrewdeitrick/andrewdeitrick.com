@@ -20,9 +20,9 @@
   <link rel="preload" href="/portfolio/assets/machine.webp?v=7" as="image">
   <link rel="preload" href="/portfolio/assets/sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/style.css?v=30">
-  <link rel="stylesheet" href="/portfolio/workspace.css?v=29">
+  <link rel="stylesheet" href="/portfolio/workspace.css?v=31">
   <link rel="stylesheet" href="/portfolio/turn.css?v=30">
-  <script type="module" src="/portfolio/turn.js?v=30"></script>
+  <script type="module" src="/portfolio/turn.js?v=31"></script>
   <script type="module" src="/portfolio/portrait.js?v=30"></script>
 </head>
 <body>
@@ -108,7 +108,14 @@
                         <div id="login"></div>
                         <div class="command active"><span class="dir">~</span><span id="cmd-cd"></span></div>
                         <div class="command" hidden><span class="dir">~/projects</span><span id="cmd-ls"></span></div>
-                        <div id="project-list" hidden>
+                        <div id="project-list" class="directory" hidden>
+                          <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer"
+                             aria-label="aipoignantguide.com — A(i) Poignant Guide to Vibe Coding (opens in a new tab)">
+                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>
+                            aipoignantguide.com
+                            <svg class="glyph external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+                          </a>
+                          <p>Illustrated guide to vibe coding</p>
                           <button id="preview" type="button" aria-label="Open Phase Shift">
                             <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
                             phase-shift/
@@ -121,7 +128,7 @@
                         <label class="dir" for="prompt">~/projects</label>
                         <span class="entry">
                           <input id="prompt" aria-label="Terminal command" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="160" enterkeyhint="go" placeholder=" ">
-                          <span id="suggestion" aria-hidden="true">open phase-shift</span>
+                          <span id="suggestion" aria-hidden="true">open guide</span>
                         </span>
                         <button type="submit" aria-label="Run command" title="Run command">
                           <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m5-5-5 5 5 5"/></svg>

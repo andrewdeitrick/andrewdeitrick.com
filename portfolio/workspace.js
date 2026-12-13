@@ -16,6 +16,8 @@ const form=get('#shell-form');
 const log=get('#history');
 const intro=get('#intro');
 const card=get('#project-list');
+const guide=card.querySelector('.guide');
+const guideCommand='open '+guide.hostname;
 const cd=get('#cmd-cd');
 const ls=get('#cmd-ls');
 const firstLine=cd.parentElement;
@@ -73,7 +75,7 @@ function setPath(next) {
   path=next;
   get('#title-path').textContent=next;
   get('#shell-form .dir').textContent=next;
-  get('#suggestion').textContent=path==='~'?'cd projects':'open phase-shift';
+  get('#suggestion').textContent=path==='~'?'cd projects':'open guide';
 }
 function follow() {
   shell.scrollTop=shell.scrollHeight;
@@ -121,13 +123,13 @@ export function renderIntro(seconds) {
   replay.hidden=!listed || !station.closest('.cinematic');
   if(listed) {
     complete=true;
-    if(document.activeElement===skip) get('#preview').focus({preventScroll:true});
+    if(document.activeElement===skip) guide.focus({preventScroll:true});
     follow();
   }
 }
 skip.onclick=()=>{
   dispatch('skipintro');
-  get('#preview').focus({preventScroll:true});
+  guide.focus({preventScroll:true});
 };
 replay.onclick=()=>{
   dismissNotice();
@@ -207,8 +209,7 @@ function list() {
   }
   const item=card.cloneNode(true);
   item.removeAttribute('id');
-  item.className='directory';
-  item.firstElementChild.removeAttribute('id');
+  item.querySelectorAll('[id]').forEach(child=>child.removeAttribute('id'));
   log.append(item);
 }
 function showHelp() {
@@ -216,6 +217,7 @@ function showHelp() {
   for(const [name,description] of [
     ['ls','List this directory'],
     [path==='~'?'cd projects':'cd ..',path==='~'?'Enter projects':'Go up one level'],
+    [guideCommand,'Read the vibe coding guide'],
     ['open phase-shift','Launch the demo'],
     ['pwd','Show the current path'],
     ['whoami','About Andrew'],
@@ -224,7 +226,9 @@ function showHelp() {
   ]) {
     const text=document.createElement('span');
     text.textContent=description;
-    help.append(action(name,name),text);
+    const link=name===guideCommand ? guide.cloneNode(false) : action(name,name);
+    link.textContent=name;
+    help.append(link,text);
   }
 }
 function run(raw,source=input) {
@@ -261,6 +265,10 @@ function run(raw,source=input) {
       }
       break;
     }
+    case guideCommand: case guide.hostname: case 'open guide': case 'guide':
+    case 'open projects/'+guide.hostname: case 'open ~/projects/'+guide.hostname:
+      guide.click();
+      break;
     case 'open phase-shift': case 'open projects/phase-shift': case 'open ~/projects/phase-shift':
     case './phase-shift': case 'phase-shift': case 'cd phase-shift': case 'open phase shift':
       follow();
@@ -275,7 +283,7 @@ function run(raw,source=input) {
   follow();
 }
 terminal.addEventListener('click',event=>{
-  const project=event.target.closest('#preview,.directory button');
+  const project=event.target.closest('.directory button');
   if(project) openProject(project);
   else if(complete && !event.target.closest('a,button,input') && !window.getSelection().toString()) input.focus({preventScroll:true});
 });
@@ -290,7 +298,7 @@ input.addEventListener('keydown',e=>{
     cursor=Math.max(0,Math.min(commands.length,cursor+(e.key==='ArrowDown'?1:-1)));
     input.value=commands[cursor]??draft;
   } else if(e.key==='Tab' && input.value && !e.shiftKey) {
-    const options=['cd projects','cd ..','ls','open phase-shift','help','whoami','pwd','clear','contact'];
+    const options=['cd projects','cd ..','ls',guideCommand,'open guide','open phase-shift','help','whoami','pwd','clear','contact'];
     const match=options.filter(v=>v.startsWith(input.value));
     if(match.length===1 && match[0]!==input.value) {
       e.preventDefault();
@@ -313,7 +321,7 @@ function showProjects() {
   if(terminal.classList.contains('used') || intro.hidden) run('ls');
   else {
     follow();
-    get('#preview').focus({preventScroll:true});
+    guide.focus({preventScroll:true});
   }
 }
 function minimize() {
