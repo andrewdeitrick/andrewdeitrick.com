@@ -4,7 +4,7 @@
   --stage:100dvh;
   --travel:156svh;
   --screen-top:clamp(3dvh,calc(11dvh - 6vw),8dvh);
-  --screen-bottom:max(74.5dvh,calc(100dvh - 39vw));
+  --screen-bottom:max(72.5dvh,calc(100dvh - 39vw));
 }
 #projects, #contact { outline:none }
 .turn {
@@ -91,6 +91,7 @@
 .cinematic .workstation::after { display:none }
 @media (max-aspect-ratio: 4/5) {
   .rig { width:97vw }
+  .passage { --screen-bottom:max(72dvh,calc(100dvh - 43vw)) }
   .workstation { --rim:.36rem }
 }
 @media (max-height:36rem) {

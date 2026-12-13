@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js?v=33';
-import {keystroke,handTravel} from './keyboard.js?v=33';
+import {keystroke,handTravel} from './keyboard.js?v=34';
 import {makeMechanics} from './mechanics.js?v=33';
 
 const v=(...coords)=>new T.Vector3(...coords);
@@ -67,6 +67,20 @@ function joinSkin(wrist,palm,roots) {
     b.attributes.color.copyAt(j,a.attributes.color,i);
   }
   const links=[];
+  const rise=[.5,1.25,2.7,2.55,1.55];
+  // Follow the four metacarpals into the knuckles. The top of the
+  // hand is flatter than the underside, with a subtle hollow between
+  // bones and a changing crest as each finger reaches.
+  for(let row=2;row<=6;row++) for(let j=1;j<48;j++) {
+    const i=row*96+j;
+    const edge=Math.sin(Math.PI*j/48);
+    const lane=j/12-.5;
+    const taper=Math.sin((row-1)*.29);
+    const ridge=Math.cos(lane*Math.PI*2);
+    const point=read(palm,i);
+    point.y+=taper*(.86*ridge+1.4*(1-edge))*Math.min(1,edge*3);
+    put(palm,i,point);
+  }
   for(let j=0;j<96;j++) {
     put(palm,j,read(wrist,13*96+j));
     const col=j<=48?j:96-j;
@@ -81,15 +95,32 @@ function joinSkin(wrist,palm,roots) {
     if(j<=48 || k!==0) links.push([ring,finger,k]);
     const mid=read(palm,6*96+j);
     const raised=read(palm,9*96+j);
+    const ridge=.5-.5*Math.cos(Math.PI*col/6);
+    const top=j<48?Math.min(1,Math.sin(j*Math.PI/48)*3.6):0;
     for(let n=1;n<=5;n++) {
       const t=n/5;
       const p=mix(mix(mid,raised,t),mix(raised,point,t),t);
-      put(palm,(6+n)*96+j,p);
+      // Roll the extensor tendons over the head of each bone. Slightly
+      // darker web valleys keep the silhouette legible at phone scale.
+      p.y+=top*ridge*rise[n-1];
+      const shade=1-top*(1-ridge)*(.08+.28*t);
+      const idx=(6+n)*96+j;
+      palm.attributes.color.setXYZ(idx,shade,shade,shade);
+      put(palm,idx,p);
     }
   }
   for(const [ring,finger,k] of links) {
     const start=read(palm,ring),end=read(finger,5*24+k);
-    for(let r=0;r<=4;r++) put(finger,r*24+k,mix(start,end,r*.2));
+    // Continue each dorsal arc into its finger with matching slopes.
+    // The underside retains its pinched web at the sides of each root.
+    const weight=k<12?Math.sin(k*Math.PI/12):0;
+    const last=read(palm,ring-96),next=read(finger,6*24+k);
+    const slope0=start.y-last.y, slope1=(next.y-end.y)*.6;
+    for(let r=0;r<=4;r++) {
+      const t=r*.2, p=mix(start,end,t);
+      p.y+=weight*t*(1-t)*((1-t)*(slope0+start.y-end.y)-t*(slope1+start.y-end.y));
+      put(finger,r*24+k,p);
+    }
   }
   palm.computeVertexNormals();
   for(const mesh of roots) mesh.computeVertexNormals();
@@ -100,18 +131,20 @@ function joinSkin(wrist,palm,roots) {
   }
 }
 
-function makeSide(root,robot,pads) {
+function makeSide(root,robot,pads,palmPoint) {
   const hand=new T.Group();
   const side=robot?-1:1;
   hand.scale.x=side;
   root.add(hand);
   const standard=(color,roughness,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness,vertexColors:true});
-  const skin=standard(0xb1735a,.57);
+  const skin=standard(0xbf7960,.51);
   skin.name='skin';
+  skin.envMapIntensity=.62;
   const dark=standard(0x1b2636,.42,.64);
-  const steel=standard(0x95969b,.4,.76);
-  const edge=standard(0x7d91a7,.34,.72);
-  edge.name='sleeve';
+  const steel=standard(0x818694,.33,.81);
+  const edge=standard(0x6b849f,.32,.76);
+  const phalanx=standard(0x55637a,.38,.79);
+  edge.name=phalanx.name='sleeve';
   // Joint drums and their recessed end caps are instanced to minimize
   // draw calls even when both hands are fully visible.
   function instances(geo,mat,count) {
@@ -135,7 +168,12 @@ function makeSide(root,robot,pads) {
     };
   }
   const drum=new T.CylinderGeometry(1,1,1,18);
-  const joints=instances(drum,dark,20);
+  // Rounded hinge and recessed ridges, machined around the joint axis.
+  const hinge=new T.LatheGeometry([
+    [.87,-.50],[.98,-.46],[1,-.40],[1,-.33],[.93,-.30],[.93,-.24],
+    [.98,-.21],[.98,.21],[.93,.24],[.93,.30],[1,.33],[1,.40],[.98,.46],[.87,.50]
+  ].map(([x,y])=>new T.Vector2(x,y)),22);
+  const joints=instances(hinge,standard(0x4b5464,.37,.76),20);
   const bolts=instances(drum,steel,20);
   const sockets=instances(drum,dark,20);
   const diode=instances(drum,new T.MeshBasicMaterial({color:0x6adfff}),20);
@@ -143,7 +181,7 @@ function makeSide(root,robot,pads) {
   const surfaces=[];
   const palm=sweep(hand,robot?dark:skin,12,robot?36:96);
   const mechanics=robot ? makeMechanics({hand,sweep,standard}) : null;
-  const radius=[9.25,9.55,8.95,7.8,10.1];
+  const radius=[9.05,9.22,8.58,7.36,10.25];
   const fingers=radius.map((r,i)=>{
     const finger=sweep(hand,skin,31,24);
     if(!robot && i<4) surfaces.push(finger.geometry);
@@ -160,13 +198,13 @@ function makeSide(root,robot,pads) {
     // The exposed distal pads carry through the skin at the end of the
     // machined fingers in the portrait. Steel ends at the middle joint.
     const core=robot?sweep(hand,dark,5):null;
-    const plates=robot?[steel,edge].map(mat=>sweep(hand,mat,9,24)):[];
+    const plates=robot?[phalanx,edge].map(mat=>sweep(hand,mat,9,24)):[];
     if(robot) {
       const sleeve=[];
       for(const u of [.08,.12,.17,.23,.27,.65,.74,.81,.85]) for(let j=0;j<24;j++) {
         sleeve.push(Math.cos(j*Math.PI/12),u,Math.sin(j*Math.PI/12),i);
       }
-      plates[1].geometry.setAttribute('joint',new T.Float32BufferAttribute(sleeve,4));
+      for(const plate of plates) plate.geometry.setAttribute('joint',new T.Float32BufferAttribute(sleeve,4));
     }
     return (bones,lat)=>{
       const [a,b,c,d]=bones;
@@ -192,11 +230,11 @@ function makeSide(root,robot,pads) {
       const row=(p,q,t,w,tone=1,h=1)=>rows.push([mix(p,q,t),w*r,w*r*h,lat,tone]);
       row(a,b,-.46,.52,.9);row(a,b,-.29,.86,.95);
       row(a,b,-.1,1.08,.98);row(a,b,.05,1.12,1);row(a,b,.16,1.068);
-      row(a,b,.3,1.02);row(a,b,.54,.98,.99);row(a,b,.71,.965,.98);
-      row(a,b,.83,1,.98,1);row(a,b,.91,1.015,.94);
+      row(a,b,.3,1.015);row(a,b,.54,.966,.99);row(a,b,.71,.954,.98);
+      row(a,b,.83,.99,.98,1);row(a,b,.91,1.006,.94);
       row(a,b,.94,1,.82);row(a,b,.972,1.022,.94);row(a,b,1,1.023,.95);
       row(b,c,.04,1.008,.78);row(b,c,.08,1,.88);row(b,c,.18,.977,.95);
-      row(b,c,.45,.915);row(b,c,.69,.88);row(b,c,.84,.892,.94);
+      row(b,c,.45,.871);row(b,c,.69,.835);row(b,c,.84,.867,.94);
       row(b,c,.91,.888,.77);row(b,c,.97,.898,.88);row(b,c,1,.898,.81);
       row(c,d,.055,.892,.85);row(c,d,.14,.882,.92);row(c,d,.28,.87,.94,.99);
       row(c,d,.51,.86,1,.96);row(c,d,.7,.84,1,.96);row(c,d,.84,.745,1,.95);
@@ -208,18 +246,24 @@ function makeSide(root,robot,pads) {
       finger(rows);
     };
   });
-  const thumbPad=sweep(hand,robot?edge:skin,7,18);
+  const thumbPad=sweep(hand,robot?steel:skin,7,18);
   return (time,typing)=>{
     for(const set of [joints,bolts,sockets,diode]) set.clear();
     const beat=side*time*1.94;
     const slide=handTravel(side,time,typing);
     const sway=typing*2.15*Math.sin(beat*.83+side);
     const shift=slide+sway;
-    const rise=typing*1.6*Math.sin(beat*1.68);
-    const wrist=v(94+shift,47+rise,168);
-    const handAxis=v(1,-.035,.24).normalize();
-    const elbow=v(231,45,247);
-    const armAt=t=>mix(elbow,wrist,t).add(v(5*Math.sin(t*Math.PI),-4*Math.sin(t*Math.PI),0));
+    const strikes=radius.map((_,i)=>keystroke(side,i,time,typing));
+    const load=strikes.reduce((sum,s)=>sum+s.press,0);
+    const tilt=strikes.reduce((sum,s,i)=>sum+s.travel*(i===4?-1:i-1.5),0);
+    const rise=typing*1.35*Math.sin(beat*1.68)-load*.65;
+    // Pivot around the heel of the hand on a long reach. The wrist
+    // trails the fingertips as weight transfers across the knuckles.
+    const wrist=v(94+shift*.6,44+rise,168);
+    const handAxis=v(1,-.035-.029*tilt,.24-.003*shift).normalize();
+    const elbow=v(187,52,277);
+    const guide=wrist.clone().add(v(19,0,64));
+    const armAt=t=>mix(mix(elbow,guide,t),mix(guide,wrist,t),t);
     const armSide=t=>mix(v(.67,0,-.75),handAxis,t).normalize();
     // Bend at the elbow into the upper arm, disappearing into shadow.
     forearm([
@@ -229,32 +273,42 @@ function makeSide(root,robot,pads) {
       ...[[0,45],[.17,45],[.31,42],[.51,38],[.72,33],[.87,30],[.96,29],[1,29],[1.055,26],[1.1,13]]
       .map(([t,w])=>[armAt(t),w*(robot?.83:1),w*(.95-.24*t)*(robot?.83:1),armSide(t),t>.84?.95:1])
     ]);
-    const center=v(71+shift,52+rise,104);
-    const front=v(63+shift,48+rise,83);
+    const center=v(71+shift,50+rise,104);
+    const front=v(63+shift,51+rise,83);
     const normal=plane(wrist,front,handAxis);
     const handAt=t=>{
       const k=mix(wrist,front,t);
       const bulge=center.clone().sub(mix(wrist,front,.74));
       return k.addScaledVector(bulge,Math.sin(Math.PI*.85*t));
     };
+    palmPoint.copy(handAt(.89));
     const roots=[];
     mechanics?.arm({armAt,armSide,handAt,normal,handAxis,wrist,front});
     // Four fingertips converge on the home keys. Flex the two longer
     // segments in a plane normal to the keyboard to keep contact intact.
     for(let i=0;i<4;i++) {
-      const {row,reach,press,dx,travel}=keystroke(side,i,time,typing);
+      const {row,reach,press,dx,travel}=strikes[i];
       const xf=28.5+19*i;
-      const a=v(xf+[7,9.5,10.5,10][i]+shift,[47,49,47,45][i]+rise+3*Math.min(row,0),
-        [74,77,74,70][i]+(row<0 ? 20 : 11)*row);
+      const a=v(xf+[11.5,12.2,11.4,9.8][i]+shift,
+        [53,54,50,45][i]+rise+3.4*Math.min(row,0)-.84*(i-1.5)*tilt,
+        [75,77,79.5,81][i]+(row<0?19:11)*row);
+      // The fingers open into a fan on approach. The resting arc slopes
+      // toward the little finger, which sits nearer the typist.
       const drift=typing*Math.sin(beat*1.1+i*1.53);
-      const hover=[30.1,30.6,31.4,32.2][i]+drift+5*Math.abs(row)*(1-Math.abs(row));
-      const d=v(xf+dx+(1-travel)*slide+(1-reach)*((i-1.5)*1.05+.23*sway),
-        hover,19*row-2+(1-reach)*([2.1,-2.2,1,6.3][i]+drift*.93+Math.sin(beat*.6+i)*typing*.65));
+      const neighbor=(strikes[i===0?4:i-1].reach+(i<3?strikes[i+1].reach:0));
+      const hover=[31.4,31.1,31.9,32.6][i]+drift+5*Math.abs(row)*(1-Math.abs(row))
+        +1.6*neighbor+1.25*travel*(1-reach);
+      const open=(1-reach)*(1-typing);
+      // Yield a little space to the index finger crossing towards R.
+      const spread=i===1 ? .42*Math.max(0,strikes[0].dx)*(1-travel) : 0;
+      const d=v(xf+dx+spread+(1-travel)*slide+(1-reach)*((i-1.5)*1.92+.28*sway),
+        hover+open*(i===0?4:2),19*row-2+(1-reach)*([1.8,-2.9,4.2,13.3][i]
+          +side*[.8,-1.2,1.2,-.6][i]+drift*.84+Math.sin(beat*.6+i)*typing*.6));
 
       // Solve the two triangles formed by the finger bones. The last
       // joint uncurls slightly on extension without stretching the tips.
-      const base=[37,39,37,34][i], middle=[25,26,25,23][i], tip=[21,22,21,21][i];
-      const bend=.158+.055*row;
+      const base=[38,40,38,33][i], middle=[26,27,26,22][i], tip=[21,22,21,19][i];
+      const bend=[.13,.16,.22,.24][i]+.054*row;
       const chord2=middle*middle+tip*tip+2*middle*tip*Math.cos(bend);
       function flex() {
         const path=v().subVectors(d,a), span=path.length();
@@ -308,18 +362,21 @@ function makeSide(root,robot,pads) {
         [.64,40,17.6,.18,-.24],[.76,41.5,16.8,.48,-.14],[.88,41.5,14.55,.79,-.02],
         [.98,39,12.8,.92,.085],[1.08,36.5,10,.94,.17],[1.13,29,.06,.56,.14]]
       .map(([t,w,h,weight,u])=>[handAt(t),w,h*(robot?.79:1),handAxis,
-          t<.07?.97:1,t>.65?1.7:t>.25?.92:0,!robot && weight?web(u):null,weight]));
+          t<.07?.97:1,robot && t>.65?1.3:0,!robot && weight?web(u):null,weight]));
 
     if(!robot) joinSkin(forearm.geometry,palm.geometry,surfaces);
-    const thumb=keystroke(side,4,time,typing);
+    const thumb=strikes[4];
     const hover=31.4+.9*Math.sin(beat*.9)*typing;
-    const pad=T.MathUtils.lerp(hover,27.51,thumb.reach)-2.36*thumb.press;
-    const thumbJoints=[v(63+shift,45+rise,131),v(30+shift,41+.5*rise,97),
-      v(18+slide+.45*sway,38+(pad-28)*.32,71),v(21+slide,pad,31)];
-    const thumbAxis=v(Math.sin(2.42),-Math.cos(2.42),0);
-    const start=mix(wrist,center,.2);
-    thumbPad([[0,.1],[.18,.77],[.43,1],[.59,1],[.78,.85],[.93,.69],[1,.12]]
-      .map(([t,w])=>[mix(start,thumbJoints[1],t),16*w,17*w,thumbAxis]));
+    const pad=T.MathUtils.lerp(hover,27.46,thumb.reach)-2.3*thumb.press;
+    // Oppose the thumbs across the space bar, rolling the right one
+    // inward as it presses. The idle thumb sits a little farther back.
+    const thumbJoints=[v(56+shift,43+rise,123),v(32+shift,41+.5*rise,91),
+      v(15.5+slide+.48*sway,38+(pad-28)*.32,62),
+      v((robot?10:13)+slide-2*thumb.reach,pad,(robot?42:34)-2*thumb.reach)];
+    const thumbAxis=v(.56,.83,0);
+    const start=mix(wrist,center,.44);
+    thumbPad([[0,.15],[.23,.8],[.45,1],[.62,1],[.79,.87],[.94,.68],[1.12,.29]]
+      .map(([t,w])=>[mix(start,thumbJoints[1],t),15.3*w,15*w,thumbAxis]));
     fingers[4](thumbJoints,thumbAxis);
   };
 }
@@ -327,12 +384,13 @@ function makeSide(root,robot,pads) {
 export function makeHands() {
   const group=new T.Group();
   const pads=Array.from({length:10},()=>v());
-  const human=makeSide(group,false,pads.slice(0,5));
-  const machine=makeSide(group,true,pads.slice(5));
+  const palms=[v(),v()];
+  const human=makeSide(group,false,pads.slice(0,5),palms[0]);
+  const machine=makeSide(group,true,pads.slice(5),palms[1]);
   function pose(time,typing) {
     human(time,typing);
     machine(time,typing);
   }
   pose(0,0);
-  return {group,pose,pads};
+  return {group,pose,pads,palms};
 }

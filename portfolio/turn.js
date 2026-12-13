@@ -68,7 +68,7 @@ function update(now) {
   if(refit) {
     if(!frame.clientHeight || !frame.clientWidth) return;
     layout=measure();
-    if(desk && !failed && !motion.matches) desk.resize(canvas.clientWidth,canvas.clientHeight);
+    if(desk && !failed && !motion.matches) desk.resize(canvas.clientWidth,canvas.clientHeight,layout.w/layout.h);
     dirty=false;
   }
   const bounds=turn.getBoundingClientRect();
@@ -150,7 +150,7 @@ function configure() {
   setInteractive(false);
   if(time===endTime) display.querySelector('#replay').hidden=false;
   if(!loading) {
-    loading=import('./desk.js?v=33').then(({makeDesk})=>{
+    loading=import('./desk.js?v=34').then(({makeDesk})=>{
       desk=makeDesk(canvas,gl);
       resized();
     }).catch(fallback);

@@ -320,13 +320,15 @@ export function makeKeyboard(legendMap=atlas()) {
   // Soft contact shadows darken the gaps between a finger and a key.
   // Keep the legends in the same light as the physical key surfaces.
   const pads={value:Array.from({length:10},()=>new THREE.Vector3())};
+  const palms={value:[new THREE.Vector3(),new THREE.Vector3()]};
   const occupied={value:false};
   function contact(shader) {
-    Object.assign(shader.uniforms,{pads,occupied});
+    Object.assign(shader.uniforms,{pads,palms,occupied});
     shader.vertexShader='varying vec3 cap;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\ncap=position;');
     shader.fragmentShader=`
       uniform vec3 pads[10];
+      uniform vec3 palms[2];
       uniform bool occupied;
       varying vec3 cap;
     `+shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -338,11 +340,20 @@ export function makeKeyboard(legendMap=atlas()) {
           float falloff=dot(away,away)+d.y*d.y*.64;
           light*=1.-.78*exp(-falloff*.0046);
         }
+        // Broader penumbra underneath each palm.
+        // Apply this to the aluminum as well as the caps and their legends.
+        for(int i=0;i<2;i++) {
+          vec3 d=palms[i]-cap;
+          vec2 across=vec2(d.x-(i==0 ? .34 : -.34)*d.z,d.z*.65);
+          light*=1.-.79*exp(-.00057*(dot(across,across)+d.y*d.y*.54));
+        }
         outgoingLight*=light;
       }
       #include <opaque_fragment>
     `);
   }
+  const grille=shell.material.onBeforeCompile;
+  shell.material.onBeforeCompile=shader=>{grille(shader);contact(shader)};
   buttons.material.onBeforeCompile=printing.material.onBeforeCompile=contact;
 
   function travel(mesh,source,start,end,amount) {
@@ -360,6 +371,9 @@ export function makeKeyboard(legendMap=atlas()) {
   function pose(time,typing,hands) {
     occupied.value=hands.group.visible;
     if(occupied.value) {
+      for(const [i,hand] of hands.group.children.entries()) {
+        palms.value[i].copy(hands.palms[i]).applyMatrix4(hand.matrixWorld);
+      }
       for(const [i,point] of hands.pads.entries()) {
         const hand=hands.group.children[Math.floor(i/5)];
         pads.value[i].copy(point).applyMatrix4(hand.matrixWorld);
