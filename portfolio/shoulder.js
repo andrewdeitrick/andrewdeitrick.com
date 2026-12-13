@@ -1,5 +1,5 @@
-import {drawFlight,travel} from './assembly.js?v=22';
-import {clamp,random,leaf,rim,skins,surface} from './scales.js?v=22';
+import {drawFlight,travel} from './assembly.js?v=33';
+import {clamp,random,leaf,rim,skins,surface} from './scales.js?v=33';
 
 // In torso coordinates. Follow the center of the throat, the ripped edge
 // of the shirt, then the inside of the right sleeve and the clasped hand.

@@ -3,7 +3,7 @@
 .desktop {
   position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate;
   border-radius:calc(var(--radius) - var(--rim)) calc(var(--radius) - var(--rim)) 2px 2px;
-  background:#112356 url(assets/tide.svg) center/cover;
+  background:#112356 url(assets/tide.svg?v=33) center/cover;
   container-type:size; font:500 .87rem/1.2 -apple-system,BlinkMacSystemFont,"DM Sans",sans-serif;
   --muted:#adbac9; --line:#99c7e82b; color:#f7f8ff;
 }

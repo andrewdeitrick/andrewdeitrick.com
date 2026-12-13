@@ -2,7 +2,7 @@
   font-family: "DM Sans";
   font-weight: 100 1000;
   font-display: swap;
-  src: url(assets/sans.woff2) format("woff2");
+  src: url(assets/sans.woff2?v=33) format("woff2");
 }
 :root {
   --ice: #68deff;
@@ -40,7 +40,7 @@ img { display:block; max-width:100%; height:auto }
 .hero {
   position:sticky; top:0; height:var(--frame);
   isolation:isolate; user-select:none; -webkit-user-select:none;
-  background:#08090a url(assets/scale-weave.svg) repeat center top;
+  background:#08090a url(assets/scale-weave.svg?v=33) repeat center top;
 }
 /* Both layers are in the same photograph coordinate system. Translate
    from the crown so that a change in scale never moves the head down. */
@@ -108,8 +108,8 @@ img { display:block; max-width:100%; height:auto }
    flying pieces are siblings of the plate and can still cross its edge. */
 .plate img, .plate canvas {
   width:100%; height:100%; position:absolute; inset:0;
-  -webkit-mask:url(assets/portrait-edge.svg?v=28) center/100% 100% no-repeat;
-  mask:url(assets/portrait-edge.svg?v=28) center/100% 100% no-repeat;
+  -webkit-mask:url(assets/portrait-edge.svg?v=33) center/100% 100% no-repeat;
+  mask:url(assets/portrait-edge.svg?v=33) center/100% 100% no-repeat;
 }
 .plate:has(#seated:not([hidden])) #portrait { opacity:0 }
 .art::after {

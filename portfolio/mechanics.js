@@ -1,6 +1,6 @@
 // Layered endoskeleton, built in the common (unmirrored) hand space.
 // Millimetres throughout, with t pointing from the elbow toward the keys.
-import {Vector3} from './vendor/three.module.min.js';
+import {Vector3} from './vendor/three.module.min.js?v=33';
 
 const along=(a,b,t)=>a.clone().lerp(b,t);
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));

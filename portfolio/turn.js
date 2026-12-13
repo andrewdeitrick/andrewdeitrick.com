@@ -1,6 +1,6 @@
-import {shot,lidTop,focalLength} from './sequence.js?v=30';
-import {renderIntro,resetIntro} from './workspace.js?v=32';
-import {endTime} from './commands.js?v=26';
+import {shot,lidTop,focalLength} from './sequence.js?v=33';
+import {renderIntro,resetIntro} from './workspace.js?v=33';
+import {endTime} from './commands.js?v=33';
 
 const passage=document.querySelector('.passage');
 const portrait=passage.querySelector('.journey');
@@ -66,6 +66,7 @@ function update(now) {
   raf=0;
   const refit=dirty;
   if(refit) {
+    if(!frame.clientHeight || !frame.clientWidth) return;
     layout=measure();
     if(desk && !failed && !motion.matches) desk.resize(canvas.clientWidth,canvas.clientHeight);
     dirty=false;
@@ -149,7 +150,7 @@ function configure() {
   setInteractive(false);
   if(time===endTime) display.querySelector('#replay').hidden=false;
   if(!loading) {
-    loading=import('./desk.js?v=30').then(({makeDesk})=>{
+    loading=import('./desk.js?v=33').then(({makeDesk})=>{
       desk=makeDesk(canvas,gl);
       resized();
     }).catch(fallback);
@@ -176,3 +177,4 @@ resize.observe(turn);
 resize.observe(display);
 motion.addEventListener('change',configure);
 configure();
+export const ready=true;

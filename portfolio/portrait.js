@@ -1,7 +1,7 @@
-import {lidTop} from './sequence.js?v=30';
-import {assembly} from './assembly.js?v=22';
-import {shoulderAssembly} from './shoulder.js?v=24';
-import {clamp,smooth} from './scales.js?v=22';
+import {lidTop} from './sequence.js?v=33';
+import {assembly} from './assembly.js?v=33';
+import {shoulderAssembly} from './shoulder.js?v=33';
+import {clamp,smooth} from './scales.js?v=33';
 
 const $ = sel => document.querySelector(sel);
 const journey = $('.journey');
@@ -31,8 +31,8 @@ async function decode(img) {
   }
 }
 
-const images=[face,imageAt('assets/hybrid.webp?v=12'),imageAt('assets/machine.webp?v=7')];
-const metal=imageAt('assets/torso.webp');
+const images=[face,imageAt('assets/hybrid.webp?v=33'),imageAt('assets/machine.webp?v=33')];
+const metal=imageAt('assets/torso.webp?v=33');
 journey.classList.add('ready');
 // The human shirt stays in place if the optional metal layer fails to load.
 const bodyReady=Promise.all([
@@ -40,12 +40,15 @@ const bodyReady=Promise.all([
   decode(metal).catch(()=>null)
 ]);
 try {
-  await Promise.all(images.map(decode));
+  // An empty CSS mask makes even a fully decoded portrait invisible.
+  await Promise.all([...images.map(decode), imageAt('assets/portrait-edge.svg?v=33').decode()]);
   start();
 } catch(error) {
   journey.classList.remove('ready');
   console.error('Unable to initialize the interactive portrait.',error);
 }
+
+export const ready=!$('#seated').hidden;
 
 function start() {
   const art = assembly($('#seated'),$('#flight'),images);
@@ -81,6 +84,7 @@ function start() {
   }
 
   function render(now,refit=false) {
+    if (!hold) return;
     const y=Math.max(0,scrollY);
     const progress=clamp(y/(hold*.82));
     const elapsed=Math.max(0,Math.min(64,now-(lastFrame??now)));
@@ -133,6 +137,8 @@ function start() {
   function refit() {
     // Measure both canvases in the original photo's coordinates, even
     // when the page is opened at #projects or resized halfway through.
+    // The static view can temporarily hide the animation during a slow load.
+    if (!hero.clientHeight || !face.offsetWidth) return;
     figure.style.transform='none';
     lastPan=undefined;
     hold=machine.offsetTop;

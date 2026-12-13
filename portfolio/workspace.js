@@ -1,4 +1,4 @@
-import {keystrokes,listAt} from './commands.js?v=26';
+import {keystrokes,listAt} from './commands.js?v=33';
 
 const app=document.querySelector('.desktop');
 const get=selector=>app.querySelector(selector);

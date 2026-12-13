@@ -1,5 +1,5 @@
-import * as THREE from './vendor/three.module.min.js';
-import {keystrokes} from './commands.js?v=26';
+import * as THREE from './vendor/three.module.min.js?v=33';
+import {keystrokes} from './commands.js?v=33';
 
 // Desk coordinates in millimetres. The sculpted hands use the midpoint
 // of F and J as their origin, slightly left of the center of the case.

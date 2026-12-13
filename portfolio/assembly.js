@@ -1,5 +1,5 @@
-import {rightDetails, leftDetails} from './hardware.js?v=6';
-import {SIZE,clamp,smooth,random,surface,field,finish,cutSurface,drawScale} from './scales.js?v=22';
+import {rightDetails, leftDetails} from './hardware.js?v=33';
+import {SIZE,clamp,smooth,random,surface,field,finish,cutSurface,drawScale} from './scales.js?v=33';
 
 // Sample the same curves used for the texture stencils to make the walls of
 // each solid. No network mesh, physics library or GPU feature check required.

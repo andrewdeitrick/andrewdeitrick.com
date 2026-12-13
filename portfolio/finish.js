@@ -1,4 +1,4 @@
-import * as T from './vendor/three.module.min.js';
+import * as T from './vendor/three.module.min.js?v=33';
 
 // Use skin from the loaded portrait as a detail map. The creases around
 // each joint are anchored to the finger rings in hands.js, independent

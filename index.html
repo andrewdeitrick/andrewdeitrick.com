@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="basic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,22 +8,60 @@
   <link rel="canonical" href="https://andrewdeitrick.com/">
   <meta property="og:title" content="Andrew Deitrick">
   <meta property="og:description" content="824 metal scales, two glowing lenses and one interactive portrait. AI tools and experiments by Andrew Deitrick.">
-  <meta property="og:image" content="https://andrewdeitrick.com/portfolio/assets/hybrid.webp?v=12">
+  <meta property="og:image" content="https://andrewdeitrick.com/portfolio/assets/hybrid.webp?v=33">
   <meta property="og:url" content="https://andrewdeitrick.com/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:creator" content="@dbmigrate">
   <meta name="theme-color" content="#030509">
-  <link rel="icon" href="/portfolio/assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="/portfolio/assets/human.webp?v=12" as="image" fetchpriority="high">
-  <link rel="preload" href="/portfolio/assets/torso-human.webp" as="image" fetchpriority="high">
-  <link rel="preload" href="/portfolio/assets/hybrid.webp?v=12" as="image">
-  <link rel="preload" href="/portfolio/assets/machine.webp?v=7" as="image">
-  <link rel="preload" href="/portfolio/assets/sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/portfolio/style.css?v=30">
-  <link rel="stylesheet" href="/portfolio/workspace.css?v=32">
-  <link rel="stylesheet" href="/portfolio/turn.css?v=30">
-  <script type="module" src="/portfolio/turn.js?v=32"></script>
-  <script type="module" src="/portfolio/portrait.js?v=30"></script>
+  <link rel="icon" href="/portfolio/assets/mark.svg?v=33" type="image/svg+xml">
+  <link rel="preload" href="/portfolio/assets/human.webp?v=33" as="image" fetchpriority="high">
+  <link rel="preload" href="/portfolio/assets/torso-human.webp?v=33" as="image" fetchpriority="high">
+  <link rel="preload" href="/portfolio/assets/hybrid.webp?v=33" as="image">
+  <link rel="preload" href="/portfolio/assets/machine.webp?v=33" as="image">
+  <link rel="preload" href="/portfolio/assets/sans.woff2?v=33" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/portfolio/style.css?v=33">
+  <link rel="stylesheet" href="/portfolio/workspace.css?v=33">
+  <link rel="stylesheet" href="/portfolio/turn.css?v=33">
+  <script type="importmap">
+    {"imports":{"/portfolio/vendor/three.core.min.js":"/portfolio/vendor/three.core.min.js?v=33"}}
+  </script>
+  <link rel="modulepreload" href="/portfolio/turn.js?v=33">
+  <link rel="modulepreload" href="/portfolio/portrait.js?v=33">
+  <style>
+    /* Keep the project and contact links available even if a CDN returns empty files. */
+    html:not(.basic) #basic-view, .basic .passage { display:none }
+    .basic body { margin:0; background:#030509; color:#f5f9ff; font:1rem/1.5 system-ui,sans-serif }
+    #basic-view {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      min-height:100svh; gap:1.2rem; padding:2rem 1rem; box-sizing:border-box; text-align:center;
+    }
+    #basic-view img { width:min(80vw,50svh); border-radius:50%; filter:brightness(.85) }
+    #basic-view h1 { font:600 clamp(1.7rem,5vw,2.6rem)/1.1 system-ui,sans-serif; margin:0 }
+    #basic-view a { color:#7adfff; text-decoration:underline; text-underline-offset:.3em }
+    #basic-view div { display:flex; flex-wrap:wrap; justify-content:center; gap:1.4rem }
+  </style>
+  <script>if ("noModule" in HTMLScriptElement.prototype) document.documentElement.classList.remove('basic')</script>
+  <script type="module">
+    const root = document.documentElement;
+    const fallback = () => root.classList.add('basic');
+    const timeout = setTimeout(fallback, 12000);
+    try {
+      const styles = [...document.querySelectorAll('link[rel="stylesheet"][href^="/portfolio/"]')];
+      if (styles.some(link => !link.sheet?.cssRules.length)) throw Error('Missing portfolio styles');
+      const modules = await Promise.all([
+        import('/portfolio/turn.js?v=33'),
+        import('/portfolio/portrait.js?v=33')
+      ]);
+      // An empty JS response is a valid module, but cannot signal readiness.
+      if (!modules.every(module => module.ready)) throw Error('Incomplete portfolio');
+      root.classList.remove('basic');
+    } catch (error) {
+      console.warn('Showing the static portfolio.', error);
+      fallback();
+    } finally {
+      clearTimeout(timeout);
+    }
+  </script>
 </head>
 <body>
   <main>
@@ -34,19 +72,19 @@
             <div class="figure">
               <div class="art">
                 <div class="plate">
-                  <img id="portrait" width="1254" height="1254" src="/portfolio/assets/human.webp?v=12" alt="Andrew Deitrick smiling." fetchpriority="high" draggable="false">
+                  <img id="portrait" width="1254" height="1254" src="/portfolio/assets/human.webp?v=33" alt="Andrew Deitrick smiling." fetchpriority="high" draggable="false">
                   <canvas width="1254" height="1254" id="seated" hidden aria-hidden="true"></canvas>
                 </div>
                 <canvas id="shoulder-flight" aria-hidden="true"></canvas>
                 <canvas id="flight" aria-hidden="true"></canvas>
               </div>
               <div class="torso">
-                <img id="human-torso" src="/portfolio/assets/torso-human.webp" width="1254" height="870" draggable="false" alt="Andrew in a blue shirt, hands clasped. As you scroll, the right side of his neck and one shoulder turn to metal.">
+                <img id="human-torso" src="/portfolio/assets/torso-human.webp?v=33" width="1254" height="870" draggable="false" alt="Andrew in a blue shirt, hands clasped. As you scroll, the right side of his neck and one shoulder turn to metal.">
                 <canvas id="shoulder" width="1254" height="870" aria-hidden="true"></canvas>
               </div>
             </div>
             <header>
-              <h1><a class="brand" href="#top" aria-label="Andrew Deitrick, home"><img width="68" height="36" src="/portfolio/assets/mark.svg" alt=""></a></h1>
+              <h1><a class="brand" href="#top" aria-label="Andrew Deitrick, home"><img width="68" height="36" src="/portfolio/assets/mark.svg?v=33" alt=""></a></h1>
               <nav aria-label="Main">
                 <a href="#projects">Projects</a>
                 <a class="outline" href="#contact">Contact</a>
@@ -97,7 +135,7 @@
                       <button type="button" aria-label="Minimize window" id="minimize">−</button>
                       <button type="button" aria-label="Zoom window" id="zoom">+</button>
                     </div>
-                    <span class="window-title"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#folder"/></svg><span id="title-path">~</span><span class="process"> — -zsh</span><span class="geometry"> — 80×24</span></span>
+                    <span class="window-title"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#folder"/></svg><span id="title-path">~</span><span class="process"> — -zsh</span><span class="geometry"> — 80×24</span></span>
                     <button type="button" id="skip" aria-label="Skip typing">Skip</button>
                     <button type="button" id="replay" aria-label="Replay typing" hidden>Replay</button>
                   </div>
@@ -110,7 +148,7 @@
                         <div id="project-list" class="directory" hidden>
                           <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer"
                              aria-label="aipoignantguide.com — A(i) Poignant Guide to Vibe Coding (opens in a new tab)">
-                            <svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#duck"/></svg>
+                            <svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#duck"/></svg>
                             aipoignantguide.com
                             <svg class="glyph external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
                           </a>
@@ -132,14 +170,14 @@
                   </section>
                 </div>
                 <nav class="shell-tools" aria-label="Dock">
-                  <button type="button" id="show-files" class="finder" aria-label="Show projects" data-tip="Show projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#finder"/></svg></button>
-                  <a href="#top" class="browser" aria-label="Back to top" data-tip="Back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#browser"/></svg></a>
-                  <a href="/resume/#contact" class="message" aria-label="Send a message" data-tip="Send a message"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#mail"/></svg></a>
-                  <a href="https://x.com/dbmigrate" class="x-app" aria-label="Follow @dbmigrate on X" data-tip="Follow @dbmigrate on X"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#social"/></svg></a>
-                  <button type="button" id="restore" class="terminal" aria-label="Terminal" data-tip="Terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#terminal"/></svg></button>
-                  <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Open A(i) Poignant Guide in a new tab" data-tip="A(i) Poignant Guide"><svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#duck"/></svg></a>
-                  <button type="button" id="projects-folder" class="folder" aria-label="Projects folder" data-tip="Projects folder"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#folder"/></svg></button>
-                  <button type="button" id="trash" class="trash" aria-label="Clear terminal" data-tip="Clear terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#trash"/></svg></button>
+                  <button type="button" id="show-files" class="finder" aria-label="Show projects" data-tip="Show projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#finder"/></svg></button>
+                  <a href="#top" class="browser" aria-label="Back to top" data-tip="Back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#browser"/></svg></a>
+                  <a href="/resume/#contact" class="message" aria-label="Send a message" data-tip="Send a message"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#mail"/></svg></a>
+                  <a href="https://x.com/dbmigrate" class="x-app" aria-label="Follow @dbmigrate on X" data-tip="Follow @dbmigrate on X"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#social"/></svg></a>
+                  <button type="button" id="restore" class="terminal" aria-label="Terminal" data-tip="Terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#terminal"/></svg></button>
+                  <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Open A(i) Poignant Guide in a new tab" data-tip="A(i) Poignant Guide"><svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#duck"/></svg></a>
+                  <button type="button" id="projects-folder" class="folder" aria-label="Projects folder" data-tip="Projects folder"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#folder"/></svg></button>
+                  <button type="button" id="trash" class="trash" aria-label="Clear terminal" data-tip="Clear terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#trash"/></svg></button>
                 </nav>
                 <div role="status" aria-atomic="true">
                   <div id="visit-notice" hidden>
@@ -168,7 +206,7 @@
               </div>
             </div>
             <div class="monitor-back" aria-hidden="true">
-              <img src="/portfolio/assets/mark.svg" width="76" height="40" alt="">
+              <img src="/portfolio/assets/mark.svg?v=33" width="76" height="40" alt="">
             </div>
             <div class="monitor-edge" aria-hidden="true"></div>
           </section>
@@ -177,6 +215,12 @@
         </div>
       </div>
     </div>
+    <section id="basic-view" aria-label="Portfolio">
+      <img src="/portfolio/assets/hybrid.webp?v=33" alt="" width="1254" height="1254" style="height:auto" onerror="this.hidden=true">
+      <h1>Andrew Deitrick</h1>
+      <a href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer">A(i) Poignant Guide to Vibe Coding ↗</a>
+      <div><a href="/resume/#contact">Contact</a><a href="https://x.com/dbmigrate">Follow @dbmigrate</a></div>
+    </section>
   </main>
 </body>
 </html>

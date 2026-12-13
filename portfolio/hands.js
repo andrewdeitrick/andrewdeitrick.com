@@ -1,6 +1,6 @@
-import * as T from './vendor/three.module.min.js';
-import {keystroke,handTravel} from './keyboard.js?v=29';
-import {makeMechanics} from './mechanics.js';
+import * as T from './vendor/three.module.min.js?v=33';
+import {keystroke,handTravel} from './keyboard.js?v=33';
+import {makeMechanics} from './mechanics.js?v=33';
 
 const v=(...coords)=>new T.Vector3(...coords);
 const mix=(a,b,t)=>a.clone().lerp(b,t);
