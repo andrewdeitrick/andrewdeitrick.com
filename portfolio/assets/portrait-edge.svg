@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254">
+  <defs>
+    <filter id="hair"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="edge"><feGaussianBlur stdDeviation="1.7"/></filter>
+  </defs>
+  <!-- Keep the soft edge inside the flyaways. The two portraits share the temples. -->
+  <path fill="white" filter="url(#hair)" d="
+    M349 513 Q310 427 301 367 L288 346 300 310 282 328 295 291
+    267 299 291 272 274 277 302 252 282 253 320 220 291 231
+    Q310 207 345 193 L320 192 360 164 328 173 367 142 349 138
+    400 114 377 111 405 91 398 76 449 81 434 62 471 71 462 47
+    509 66 519 43 545 57 556 39 575 52 625 28 615 47 670 34
+    661 53 723 43 712 61 767 48 748 72 806 77 817 63 816 88
+    848 97 836 105 871 133 853 130 890 153 877 154 919 195
+    895 184 932 241 915 231 Q938 269 930 304 L937 321 924 311
+    929 352 922 348 923 384 915 423 853 522 411 555 Z"/>
+  <!-- Follow the inner edge of each ear and the jaw down to the neck. -->
+  <path fill="white" filter="url(#edge)" d="
+    M350 518 Q329 459 319 392 L381 275 536 185 820 224 911 354 920 429
+    C946 410 953 447 958 475 Q959 504 955 544 Q952 576 940 602
+    C930 630 911 639 888 622 Q883 660 880 703 L879 822 884 965
+    859 1117 471 1179 450 943 449 805 Q420 764 405 702
+    C388 715 365 701 363 675 Q351 642 337 608
+    C325 574 301 501 350 518 Z"/>
+</svg>

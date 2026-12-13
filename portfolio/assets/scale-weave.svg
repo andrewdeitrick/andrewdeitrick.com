@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="36" viewBox="0 0 32 36" fill="none">
+  <defs>
+    <path id="seam" d="M0 0 Q1 11 16 18 Q31 11 32 0 M0 0v-4 M32 0v-4 M16 18v-4" />
+    <g id="row">
+      <use href="#seam" transform="translate(0 -1)" stroke="#191c20" stroke-width=".8"/>
+      <use href="#seam" stroke="#000" stroke-width="1.25"/>
+    </g>
+  </defs>
+  <use href="#row"/>
+  <use href="#row" x="-16" y="18"/>
+  <use href="#row" x="16" y="18"/>
+  <use href="#row" y="36"/>
+  <use href="#row" x="-16" y="-18"/>
+  <use href="#row" x="16" y="-18"/>
+</svg>

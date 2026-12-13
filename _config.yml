@@ -3,6 +3,7 @@ description: >-
   Software engineer with 15+ years of experience building payment systems,
   operational software, and production-ready AI workflows.
 url: "https://andrewdeitrick.com"
+baseurl: ""
 author:
   name: Andrew Deitrick
 

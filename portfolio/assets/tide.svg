@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".8">
+      <stop stop-color="#080b30"/><stop offset=".38" stop-color="#3531a7"/><stop offset=".75" stop-color="#376dfd"/><stop offset="1" stop-color="#60d5ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".8" y1=".08" x2=".24" y2=".85">
+      <stop stop-color="#b8f5ff"/><stop offset=".09" stop-color="#30abfd"/><stop offset=".47" stop-color="#163fdf"/><stop offset="1" stop-color="#14094c"/>
+    </linearGradient>
+    <linearGradient id="crest" x2=".64" y2=".7">
+      <stop stop-color="#4b53ff"/><stop offset=".24" stop-color="#6ab0ff"/><stop offset=".58" stop-color="#113bbf"/><stop offset=".89" stop-color="#0d144d"/><stop offset="1" stop-color="#100c34"/>
+    </linearGradient>
+    <linearGradient id="dusk" x1=".06" y1=".24" x2="1" y2=".62">
+      <stop stop-color="#171750"/><stop offset=".27" stop-color="#3525b4"/><stop offset=".62" stop-color="#8960fc"/><stop offset="1" stop-color="#eedaff"/>
+    </linearGradient>
+    <linearGradient id="surf" x2=".38" y2=".9">
+      <stop stop-color="#2898fc"/><stop offset=".24" stop-color="#57dbff"/><stop offset=".55" stop-color="#2045c9"/><stop offset="1" stop-color="#060c42"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".66" y1=".9" x2=".53" y2="0">
+      <stop stop-color="#070925"/><stop offset=".62" stop-color="#1423a4"/><stop offset=".95" stop-color="#376cfa"/><stop offset="1" stop-color="#74ccff"/>
+    </linearGradient>
+    <filter id="s"><feGaussianBlur stdDeviation="30"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v900H0z"/>
+  <path fill="url(#dusk)" d="M0 650C460 516 410 182 715 0H0Z"/>
+  <path fill="url(#crest)" d="M0 770C717 747 502 103 1218 0H1046C471 74 424 557 0 527Z"/>
+  <path fill="url(#blue)" d="M0 900C983 740 770 32 1440 0V900Z"/>
+  <path fill="#000a54" opacity=".62" filter="url(#s)" d="M-30 855C638 829 969 495 1480 121V940H-30Z"/>
+  <path fill="url(#dusk)" d="M0 860C903 937 924 219 1440 180V900H0Z"/>
+  <path fill="url(#wave)" d="M0 629C369 971 933 382 1440 270V900H0Z"/>
+  <path fill="url(#surf)" d="M0 900V745C340 503 1195 1011 1440 397V900Z"/>
+  <path fill="url(#wave)" d="M0 772C394 487 1090 1143 1440 601V900H0Z"/>
+</svg>

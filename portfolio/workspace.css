@@ -1,0 +1,291 @@
+/* The desktop fills the laptop glass. Chrome is sized to the device,
+   independently of the portfolio page and of the terminal font. */
+.desktop {
+  position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate;
+  border-radius:calc(var(--radius) - var(--rim)) calc(var(--radius) - var(--rim)) 2px 2px;
+  background:#112356 url(assets/tide.svg) center/cover;
+  container-type:size; font:500 .87rem/1.2 -apple-system,BlinkMacSystemFont,"DM Sans",sans-serif;
+  --muted:#adbac9; --line:#99c7e82b; color:#f7f8ff;
+}
+.desktop :focus-visible { outline-offset:1px }
+.desktop button,.desktop input {
+  color:inherit; font:inherit; letter-spacing:inherit; border:0; padding:0; background:none; min-width:0;
+}
+.desktop button {
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+}
+.desktop .glyph {
+  flex-shrink:0; width:1.15rem; height:1.15rem; fill:none; stroke:currentColor;
+  stroke-linecap:round; stroke-linejoin:round; stroke-width:1.7;
+}
+.desktop .icon-btn { width:2.25rem; height:2.25rem; border-radius:.55rem; color:var(--muted) }
+.desktop .icon-btn:hover { color:white; background:#ffffff0d }
+.menubar,.status-icons,.terminal-bar,.lights,.window-title,.shell-tools,.project-title,.transport {
+  display:flex; align-items:center;
+}
+.menubar {
+  --menu-height:clamp(1.44rem,6.1cqh,2rem);
+  height:var(--menu-height); padding:0 1.55cqw 0 .56cqw; position:relative;
+  background:#09112a76; backdrop-filter:blur(14px);
+  font-size:clamp(.77rem,1.55cqw,.93rem); letter-spacing:-.02em;
+}
+.menubar button { padding:0 .86cqw; height:100%; border-radius:4px }
+.menubar button:hover,.menubar button[aria-expanded=true] { background:#ffffff39 }
+.apple { width:1.02em; height:1.08em }
+.status-icons { margin-left:auto; gap:.65rem; font-variant-numeric:tabular-nums }
+.status-icons svg { height:1.03em; width:auto }
+.notch {
+  position:absolute; width:11.5%; height:91%; top:-1px; left:50%; transform:translateX(-50%);
+  background:#060607; border-radius:0 0 .49rem .49rem;
+}
+.notch::after {
+  content:""; position:absolute; top:40%; left:50%; width:clamp(4px,.7cqw,7px); aspect-ratio:1;
+  background:radial-gradient(circle at 64% 30%,#3c4b70,#111933 48%,#0b0a10);
+  border-radius:50%; box-shadow:0 0 0 1px #161719;
+}
+#menu {
+  position:absolute; top:clamp(1.44rem,6.1cqh,2rem); z-index:5; width:max-content;
+  padding:.25rem; background:#21212bf0; backdrop-filter:blur(18px); border-radius:.55rem;
+  border:1px solid #ffffff42; box-shadow:0 6px 22px #0009;
+}
+#menu button { display:flex; width:100%; justify-content:flex-start; padding:.32rem .64rem; border-radius:.32rem }
+#menu button:is(:hover,:focus-visible) { background:#147aff }
+.console {
+  position:absolute; inset:max(12%,2rem) 9% max(21%,3.05rem);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:clamp(.53rem,1.38cqw,.9rem);
+  background:linear-gradient(116deg,#10141dfb,#0b1020ec); backdrop-filter:blur(20px);
+  box-shadow:0 0 0 1px #0d0e1c91,0 14px 34px #07071b8c,0 2px 6px #03041755;
+  border:1px solid #b6bdce54; container-type:size;
+}
+.console.zoomed,.console:has(#demo:not([hidden])) { inset:max(6.2%,1.5rem) 0 0; z-index:2; border-radius:0 }
+.desktop:has(.console.zoomed:not([hidden]), #demo:not([hidden])) .shell-tools { visibility:hidden }
+.terminal-bar {
+  flex:none; position:relative; min-height:clamp(1.94rem,12.2cqh,2.65rem);
+  padding-inline:clamp(.65rem,2cqw,1rem);
+  font-weight:600; color:#dedee5; background:linear-gradient(#34353d,#2a2b31);
+  border-bottom:1px solid #0009; box-shadow:inset 0 1px #ffffff14;
+}
+.lights { gap:clamp(.32rem,.96cqw,.5rem) }
+.lights button {
+  height:clamp(.68rem,2cqw,.84rem); aspect-ratio:1; border-radius:50%;
+  font:bold .72rem/1 Arial,sans-serif; color:transparent; box-shadow:inset 0 0 0 .5px #0002;
+}
+.lights:is(:hover,:focus-within) button { color:#0009 }
+#close-window { background:#ff5f57 }
+#minimize { background:#febc2e }
+#zoom { background:#28c840 }
+.window-title {
+  position:absolute; left:50%; transform:translateX(-50%); max-width:54%;
+  white-space:pre; font-size:clamp(.8rem,2.18cqw,.96rem); color:#e6e6eb;
+  cursor:default;
+}
+.window-title svg { width:1.15em; margin-right:.35em; flex:none }
+#title-path { overflow:hidden; text-overflow:ellipsis }
+.terminal-bar > button {
+  align-self:stretch; margin-left:auto; font-size:.83rem; color:#c5cad7; font-weight:500;
+}
+.terminal-bar > button:hover { color:#fff }
+#terminal {
+  position:relative; min-height:0; flex:1; display:flex;
+  font:500 clamp(.94rem,min(2.67cqw,7.05cqh),1.2rem)/1.47 "SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color:#eef2fa;
+}
+#shell {
+  flex:1; min-width:0; overflow:auto; padding:clamp(.45rem,4.8cqh,1.2rem) clamp(.65rem,3cqw,1.6rem);
+  scrollbar-color:#70788777 transparent; scrollbar-width:thin; overflow-wrap:anywhere;
+  cursor:text;
+}
+#shell:focus-visible { outline-offset:-3px }
+#login { color:#c7cbd8; white-space:nowrap; margin-bottom:.22em }
+#shell-form,.command { display:flex; align-items:baseline; min-height:1.52em }
+.dir { color:#77daff; flex:none; font-weight:650; margin-right:1ch }
+.dir::before { content:"➜"; color:#6ae8a2; margin-right:.95ch; font-family:Menlo,monospace }
+#cmd-cd,#cmd-ls { white-space:pre }
+#cmd-cd b,#cmd-ls,.command b { font-weight:550; color:#8ceabd }
+.command.active::after,.entry:has(:placeholder-shown:not(:focus))::after {
+  content:""; width:.57em; height:1.14em; display:inline-block;
+  background:#cfedff; animation:blink 1.15s steps(1) infinite;
+}
+.command.active::after { align-self:center }
+@keyframes blink { 55% { opacity:0 } }
+#project-list, .directory {
+  display:flex; align-items:center; gap:1.4ch; margin:.06em 0 .2em;
+  animation:listed .21s ease-out; flex-wrap:wrap; row-gap:0;
+}
+@keyframes listed { from { opacity:0; transform:translateY(3px) } }
+#preview,.directory button { color:#89baff; font-weight:700; padding:.09em 0; gap:.54ch }
+#preview .glyph,.directory button .glyph { width:1.03em; height:1.03em; fill:#36c1fa33 }
+#preview:hover,.directory button:hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
+#project-list p,.directory p { color:#9ba5bb; font-size:.9em }
+#project-list p::before,.directory p::before { content:"# " }
+#shell-form { align-items:center }
+.entry { position:relative; flex:1; min-width:0 }
+#prompt { width:100%; color:white; caret-color:#95eaff; height:1.48em }
+#prompt:focus-visible { outline:none }
+#suggestion {
+  position:absolute; inset:0 0 0 .68em; pointer-events:none; color:#9198ad;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#prompt:not(:placeholder-shown) + #suggestion { display:none }
+.entry:has(:placeholder-shown:not(:focus))::after { position:absolute; left:0; top:.14em }
+#shell-form button {
+  padding:.15em .24em; color:#acc3d6; border:1px solid #476378; border-radius:.32em;
+  margin-left:.32em; flex:none;
+}
+#shell-form button .glyph { width:.87em; height:.87em }
+#shell-form button:hover { color:var(--ice); border-color:currentColor }
+#history .command { min-height:0 }
+.output { color:#cad0dc; margin:.1em 0 .45em }
+.output button,.output a { color:var(--ice); justify-content:flex-start }
+.help { display:grid; grid-template-columns:max-content 1fr; gap:.22em 1.3em }
+.shell-tools {
+  position:absolute; left:50%; transform:translateX(-50%); bottom:1.5%;
+  gap:clamp(.16rem,.8cqw,.56rem); padding:.31em .47em .45em;
+  border-radius:clamp(.72rem,2.3cqw,1.2rem); background:#e0e8fd30;
+  border:1px solid #ffffff54; backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:inset 0 0 0 1px #0001,0 4px 12px #050b2d40;
+}
+.shell-tools :is(a,button) { position:relative; display:block }
+.shell-tools svg {
+  display:block; width:min(9cqw,12.5cqh,3.2rem); height:auto; aspect-ratio:1;
+  filter:drop-shadow(0 2px 2px #0005); transition:transform .16s;
+}
+.shell-tools .folder { border-left:1px solid #fffa; padding-left:clamp(.24rem,.89cqw,.65rem) }
+.shell-tools [data-tip]::before {
+  content:attr(data-tip); position:absolute; bottom:calc(100% + .6rem); left:50%; transform:translateX(-50%);
+  background:#282938f5; border:1px solid #ffffff45; color:#fff; padding:.3rem .59rem;
+  border-radius:.43rem; font-size:.83rem; white-space:nowrap; visibility:hidden;
+}
+.shell-tools :is(a,button):is(:focus-visible,:hover)::before { visibility:visible }
+#contact:target ~ .turn-frame .shell-tools:not(:hover) .message::before { visibility:visible }
+.shell-tools :is(a,button):is(:focus-visible,:hover) svg { transform:translateY(-5%) scale(1.1) }
+.desktop:has(.console:not([hidden])) #restore::after {
+  content:""; position:absolute; width:4px; height:4px; left:50%; bottom:-.32em;
+  transform:translateX(-50%); border-radius:50%; background:#fff;
+}
+
+#demo {
+  padding:clamp(1rem,4.2cqh,2rem) clamp(1rem,5cqw,4rem);
+  overflow:auto; min-height:0; flex:1; scrollbar-width:thin;
+  background:linear-gradient(138deg,#0b1624,#03070c);
+}
+.project-title { justify-content:space-between }
+.project-title h2 { font-size:clamp(1.65rem,3.15vw,2.9rem); letter-spacing:-.05em }
+.project-title h2:focus { outline:none }
+.project-title span { color:var(--steel); font-size:.83rem; font-weight:500 }
+#demo p { color:#aebed1; margin:.7rem 0 1.2rem; font-size:.98rem }
+.sculpture {
+  overflow:hidden; border-radius:1.18rem; border:1px solid #293647;
+  background:#050a12; box-shadow:0 1rem 2rem #01020736;
+}
+.sculpture canvas { display:block; width:100%; height:clamp(10rem,calc(86cqh - 13.5rem),35rem); cursor:crosshair }
+.transport { padding:.72rem .93rem; justify-content:space-between; background:#101926; border-top:1px solid var(--line) }
+.transport button { font-size:.86rem; padding:.5rem 1.05rem; border-radius:4rem; color:#a6b8cc }
+.transport button:hover { color:white }
+.transport button[aria-pressed="true"] { color:var(--ice); background:#193649 }
+#playback { border-radius:50%; background:#21374a; color:#ccf6ff; padding:0 }
+#playback:hover { color:white; background:#2b506b }
+#playback .pause { stroke-width:3 }
+#playback .play { fill:currentColor; width:1rem }
+#playback.paused .pause,#playback:not(.paused) .play { display:none }
+
+@container (max-width:60rem) { [data-menu=window] { display:none !important } }
+@container (max-width:50rem) { [data-menu=view] { display:none !important } }
+@container (max-width:39rem) {
+  [data-menu=edit] { display:none !important }
+  .console { inset:max(10%,1.85rem) 4% max(20%,2.74rem) }
+  .menubar { padding-inline:1.65cqw 2.25cqw }
+  .menubar button { padding:0 1cqw }
+  .status-icons svg { display:none }
+}
+@container (max-width:30rem) {
+  [data-menu=shell],.geometry { display:none !important }
+  .window-title { max-width:47% }
+  .notch { width:17% }
+  .menubar { font-size:.76rem }
+  #login { font-size:.79rem; text-overflow:ellipsis; overflow:hidden }
+  #terminal { font-size:1rem }
+  .project-title span { display:none }
+  #project-list p,.directory p { font-size:.82rem }
+  .help { grid-template-columns:1fr; gap:0; font-size:.9rem }
+  .help span { margin-bottom:.35rem }
+  .shell-tools [data-tip]:first-child::before { left:-.32rem; transform:none }
+  .shell-tools [data-tip]:nth-last-child(-n+2)::before { left:auto; right:-.32rem; transform:none }
+}
+@container (max-width:23rem) {
+  #shell-form { display:grid; grid-template-columns:minmax(0,1fr) auto }
+  #shell-form .dir { grid-column:1/-1 }
+  .window-title .process { display:none }
+  .window-title { max-width:37% }
+  .lights { gap:.34rem }
+  #login { font-size:.75rem }
+}
+@container (max-height:18rem) {
+  #shell { padding:.45rem .72rem }
+  #demo { padding:.72rem 1rem }
+  .project-title h2 { font-size:1.45rem }
+  #demo p { margin:.32rem 0 .55rem; font-size:.9rem }
+  .transport { gap:.2rem; padding:.34rem .5rem }
+  .transport button { padding:.43rem .63rem }
+  .sculpture canvas { height:clamp(5.5rem,calc(100cqh - 10.45rem),14rem) }
+}
+@container (max-height:13rem) {
+  #login { display:none }
+  .terminal-bar { min-height:1.57rem }
+  #shell { padding:.32rem .5rem }
+  #shell-form { display:flex }
+  #terminal { line-height:1.27; font-size:.875rem }
+  #shell-form,.command { min-height:1.35em }
+  #project-list p,.directory p { display:none }
+  .shell-tools { padding:.15rem .36rem .24rem }
+  .console { inset:1.65rem 2% 2.45rem }
+  .window-title .geometry { display:none }
+}
+.desktop > [role=status] { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3 }
+/* A local notification inside the display, clipped by the monitor bezel. */
+#visit-notice {
+  pointer-events:auto; position:absolute; top:clamp(1.8rem,8cqh,3rem); right:.65rem; z-index:2;
+  display:flex; align-items:center; gap:.8rem;
+  width:min(18.5rem,calc(100% - 1.3rem)); padding:.64rem .45rem .64rem .7rem;
+  background:linear-gradient(115deg,#333543ed,#252538ed 45%,#232336ed);
+  backdrop-filter:blur(20px);
+  border:1px solid #87ceed4d; border-radius:1.12rem;
+  box-shadow:inset 0 1px #b8ebff17,0 12px 32px #0007,0 0 24px #239eff12;
+  animation:visit-arrival 3.7s ease-out both;
+}
+.scout {
+  flex:none; width:2.2rem;
+  filter:drop-shadow(0 0 8px #1fbbff59);
+}
+#visit-notice strong { font-size:.88rem; font-weight:650; color:#90e5ff }
+#visit-notice span { color:#a7b7c8; font-size:.8rem }
+#visit-notice span::before { content:"·"; margin-inline:.42rem }
+#visit-notice p { font-size:.89rem; font-weight:500; letter-spacing:-.018em; margin-top:.1rem }
+#visit-notice button { flex:none; margin-left:auto }
+#visit-notice .glyph { width:1rem }
+@keyframes visit-arrival {
+  0% { opacity:0; transform:translateX(110%) }
+  6% { opacity:1; transform:translateX(-.3rem) }
+  9%,95% { opacity:1; transform:none }
+  100% { opacity:0; transform:translateX(110%) }
+}
+@container (max-width:46rem) {
+  #visit-notice {
+    width:calc(100% - 1.25rem); max-width:21.75rem; right:.625rem; top:1.86rem;
+    padding:.68rem .38rem .68rem .75rem; gap:.6rem;
+  }
+  .scout { width:2.2rem }
+  #visit-notice p { font-size:.92rem }
+}
+@container (max-width:36rem), (max-height:15rem) {
+  #visit-notice { top:auto; bottom:.38rem; animation-duration:1.84s }
+}
+@media(prefers-reduced-motion:reduce) {
+  #visit-notice { transform:none !important }
+  #project-list,.directory, .command.active::after, .entry::after { animation:none !important }
+}
+#visit-notice:focus-within { animation-play-state:paused }
+@media(hover:hover) {
+  #visit-notice:hover { animation-play-state:paused }
+}

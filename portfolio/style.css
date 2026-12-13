@@ -1,0 +1,188 @@
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url(assets/sans.woff2) format("woff2");
+}
+:root {
+  --ice: #68deff;
+  --ink: #030509;
+  --secondary: #b3c1d0;
+  --gutter: clamp(1.45rem, 5.4vw, 7.75rem);
+  color-scheme: dark;
+  font: 100%/1.5 "DM Sans", system-ui, sans-serif;
+  background: var(--ink);
+  color: #f5f9ff;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  overscroll-behavior-y: none;
+}
+* { box-sizing: border-box }
+[hidden] { display:none !important }
+body, h1, h2, p { margin:0 }
+a { text-decoration:none; color:inherit }
+a { transition:color .24s, border-color .24s, background .24s }
+a:hover, a:focus-visible { color:var(--ice) }
+:focus-visible { outline:2px solid var(--ice); outline-offset:6px }
+img { display:block; max-width:100%; height:auto }
+.journey {
+  --frame:var(--stage);
+  --portrait-size:min(78svh,79vw);
+  --portrait-top:calc(41svh - var(--portrait-size) * .41);
+  --hold:105svh;
+  --reveal:76svh;
+  position:relative; overflow:clip;
+  background:var(--ink);
+}
+.pin { height:calc(var(--frame) + var(--hold) + var(--reveal) + var(--travel)) }
+#machine, #torso { position:absolute; top:var(--hold); height:1px; pointer-events:none }
+#torso { top:calc(var(--hold) + var(--reveal)) }
+.hero {
+  position:sticky; top:0; height:var(--frame);
+  isolation:isolate; user-select:none; -webkit-user-select:none;
+  background:#08090a url(assets/scale-weave.svg) repeat center top;
+}
+/* Both layers are in the same photograph coordinate system. Translate
+   from the crown so that a change in scale never moves the head down. */
+.figure {
+  position:absolute; inset:0; pointer-events:none; z-index:-1;
+  transform-origin:50% var(--portrait-top);
+  transform:
+    translateX(calc(-57vw * var(--pan,0)))
+    scale(calc(1 + .48 * var(--pan,0)))
+    translateY(calc(var(--unfold,0) * var(--body-y,0px) + var(--lift,0) * var(--desk-y,0px)))
+    scale(calc(1 + var(--unfold,0) * var(--body-scale,0) + var(--lift,0) * var(--desk-scale,0)));
+}
+/* The crop starts 384px into a 1254px square. Its jaw meets the rotated
+   portrait at 75% of the portrait height. Fade on the shadow under the jaw. */
+.torso {
+  position:absolute; max-width:none;
+  width:calc(var(--portrait-size) * 1.96);
+  --join:calc(var(--portrait-top) + var(--portrait-size) * .59);
+  --fade-end:calc(var(--frame) - var(--join) - 1svh);
+  top:var(--join);
+  left:calc(50% - var(--portrait-size) * .033);
+  transform:translateX(-50%);
+  z-index:-2;
+  opacity:calc(.72 + .16 * var(--unfold,0));
+  mask-image:radial-gradient(ellipse 73% 68% at 50% 70%, black 86%, transparent 100%),
+    radial-gradient(ellipse 11% 13% at 50.5% 0%, transparent 83%, black 105%),
+    linear-gradient(transparent, black 12%, black 92%, transparent),
+    linear-gradient(black calc(var(--fade-end) - 20svh), rgb(0 0 0 / var(--unfold,0)) var(--fade-end)),
+    linear-gradient(90deg, transparent, black 9%, black 92%, transparent);
+  mask-composite:intersect;
+}
+.torso img { width:100% }
+#shoulder { position:absolute; inset:0; width:100%; height:100% }
+.art, .art::after, #flight, #shoulder-flight { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+/* Composite the two canvases before fading them so a part in flight never
+   shows a ghost of the skin underneath it. */
+.art {
+  z-index:-1; overflow:hidden; contain:paint;
+  filter:contrast(1.17) saturate(.87);
+  /* Keep the cyan lenses bright only once each eye locks into place. */
+  --tint:rgb(0 0 0 / .65);
+  mask-image:linear-gradient(var(--tint),var(--tint)),
+    radial-gradient(ellipse 4.5% 3.1% at var(--right-eye,57.7% 39.8%), rgb(0 0 0 / var(--right-lens,0)) 32%, transparent),
+    radial-gradient(ellipse 4.5% 3.1% at var(--left-eye,37.9% 39.9%), rgb(0 0 0 / var(--left-lens,0)) 32%, transparent);
+  --portrait-mask:var(--portrait-size) var(--portrait-size);
+  mask-size:100% 100%, var(--portrait-mask), var(--portrait-mask);
+  mask-position:0 0, center var(--portrait-top), center var(--portrait-top);
+  mask-repeat:no-repeat;
+}
+.plate {
+  width:var(--portrait-size); aspect-ratio:1; position:absolute; top:var(--portrait-top); left:50%;
+  transform-origin:50% 41%;
+  transform:translateX(-51%) rotate(7deg);
+  mask-image:
+    radial-gradient(ellipse 43% 57% at 50% 41%, black 33%, #000e 51%, #0007 71%, #0002 86%, transparent 100%),
+    radial-gradient(ellipse 64% 99% at 50% 100%, black 87%, #000b 94%, transparent),
+    linear-gradient(transparent, black 5%),
+    linear-gradient(90deg, transparent 5%, black 21%, black 79%, transparent 95%),
+    linear-gradient(black 48%, transparent 69%),
+    radial-gradient(ellipse 34% 24% at 51% 53%, black 85%, transparent);
+  mask-size:100% 100%;
+  mask-composite:intersect, intersect, intersect, intersect, add;
+}
+/* Keep the silhouette independent of the fade gradients above it. The
+   flying pieces are siblings of the plate and can still cross its edge. */
+.plate img, .plate canvas {
+  width:100%; height:100%; position:absolute; inset:0;
+  -webkit-mask:url(assets/portrait-edge.svg?v=28) center/100% 100% no-repeat;
+  mask:url(assets/portrait-edge.svg?v=28) center/100% 100% no-repeat;
+}
+.plate:has(#seated:not([hidden])) #portrait { opacity:0 }
+.art::after {
+  content:"";
+  background:linear-gradient(180deg, #03060959, transparent 22%, transparent 57%, #02060b44 69%, transparent 89%);
+  mask-image:radial-gradient(ellipse 51% 70% at center, black 67%, transparent);
+}
+header, nav, .outline, .social, .explore { display:flex; align-items:center }
+header {
+  opacity:calc(1 - 4 * var(--pan,0));
+  justify-content:space-between;
+  position:absolute; top:clamp(1.4rem,4.7svh,4.5rem); left:var(--gutter); right:var(--gutter);
+  font-size:1rem; font-weight:500; letter-spacing:-.02em;
+}
+nav { gap:clamp(1.8rem,3.2vw,4.1rem) }
+.brand { display:block; width:clamp(3.65rem,4.6vw,5.3rem) }
+.brand img { width:100% }
+header nav a { padding:.55rem 0 }
+.outline { border:1px solid #e5f4ff70; padding:.63em 1.45em; border-radius:99rem; justify-content:center }
+.outline:hover { background:#9deaff0d; border-color:var(--ice) }
+h2 { font-weight:550; line-height:.97; letter-spacing:-.065em; text-wrap:balance }
+h2 span { color:var(--ice) }
+.explore {
+  font:500 .81rem/1.25 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  text-transform:uppercase; letter-spacing:.13em;
+}
+.explore, .social { position:absolute; bottom:clamp(1.6rem,4.4svh,4.5rem) }
+.hero :is(.explore,.social) { opacity:var(--links-opacity,1) }
+.hero.past-links :is(.explore,.social) { visibility:hidden }
+.explore { gap:.9rem; left:var(--gutter); color:#c4d1e1; padding-block:.45rem }
+.explore i { width:2.8rem; height:1px; background:linear-gradient(90deg,#85e5ff,#61829980) }
+.social { gap:.64rem; right:var(--gutter); font-size:.95rem; padding-block:.3rem; letter-spacing:-.01em }
+h2 { font-size:clamp(3rem,6.7vw,6.5rem) }
+
+@media (max-width: 58rem) {
+  .explore i { width:1.5rem }
+}
+@media (max-width: 47rem), (max-aspect-ratio: 9/10) {
+  .journey { --portrait-size:min(111vw,64svh) }
+  header { top:1.4rem; font-size:.93rem }
+  .brand { width:3.2rem }
+  nav { gap:clamp(1rem,4.7vw,2rem) }
+  .outline { padding:.54em 1.1em }
+  .hero .explore, .hero .social { display:none }
+}
+@media (max-height: 32rem) and (orientation:landscape) {
+  .journey { --portrait-size:77svh }
+  header { top:.8rem }
+  .hero .explore, .hero .social { display:none }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior:auto }
+  *, *::before, *::after { transition:none !important }
+}
+@media (max-width:47rem), (max-aspect-ratio:9/10) {
+  .torso { --fade-end:calc(var(--frame) - var(--join) - 7svh) }
+  .hero .social { display:flex; right:50%; transform:translateX(50%); bottom:4.5%; white-space:nowrap; padding-block:.55rem }
+  nav { gap:clamp(.8rem,3.9vw,1.5rem) }
+}
+@media (max-height:38rem) and (orientation:portrait) {
+  .hero .social { bottom:3% }
+}
+@media (max-height:32rem) and (orientation:landscape) {
+  .hero .social { display:none }
+}
+@media(max-width:24rem) {
+  .brand { width:2.5rem }
+  nav { gap:.72rem; font-size:.89rem }
+  nav .outline { padding:.55em .75em }
+}
+
+
+@media (max-width:47rem), (max-aspect-ratio: 1/1), (max-height:30rem) {
+  .hero header { opacity:var(--links-opacity,1) }
+  .hero.past-links header { visibility:hidden }
+}

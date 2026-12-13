@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <symbol id="finder" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="finder-blue" x2="0" y2="1">
+        <stop stop-color="#63d9ff"/>
+        <stop offset="1" stop-color="#0879f4"/>
+      </linearGradient>
+      <linearGradient id="finder-ice" x2=".2" y2="1">
+        <stop stop-color="#fff"/>
+        <stop offset="1" stop-color="#c4e6ff"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#finder-blue)" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
+    <path fill="#065fcb" opacity=".48" d="M33 2q-7 16-7 34h8q-1 15 2 26h6V2Z"/>
+    <path fill="url(#finder-ice)" d="M35 2h8c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19h-5q-3-12-2-28h-8Q28 18 35 2Z"/>
+    <path d="M17 17v7m30-7v7M13 40q17 13 38-1" stroke="#0a1c35" stroke-width="3.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="browser" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="browser-shell" x2="0" y2="1">
+        <stop stop-color="#fff"/>
+        <stop offset="1" stop-color="#d7e0ea"/>
+      </linearGradient>
+      <linearGradient id="browser-dial" x2=".1" y2="1">
+        <stop stop-color="#54e8ff"/>
+        <stop offset=".48" stop-color="#119bff"/>
+        <stop offset="1" stop-color="#1851d4"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#browser-shell)" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
+    <circle cx="32" cy="32.8" r="26.1" fill="#7a879d"/>
+    <circle cx="32" cy="32" r="26" fill="url(#browser-dial)" stroke="#fff" stroke-width="1.2"/>
+    <circle cx="32" cy="32" r="22" stroke="#fff" stroke-dasharray=".88 1.9998" stroke-width="3.35"/>
+    <circle cx="32" cy="32" r="20.8" stroke="#fff" stroke-dasharray="1.5 9.391" stroke-dashoffset=".75" stroke-width="5.5"/>
+    <path fill="#042c7f" opacity=".48" d="M51 14 36 38 13 52l15-23Z"/>
+    <path fill="#ff4137" d="M51 13 36 36l-8-8Z"/>
+    <path fill="#cc162a" d="M51 13 36 36l-4-4Z"/>
+    <path fill="#fff" d="m13 51 15-23 8 8Z"/>
+    <path fill="#cfdeef" d="m13 51 19-19 4 4Z"/>
+  </symbol>
+  <symbol id="terminal" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="terminal-case" x2=".2" y2="1">
+        <stop stop-color="#9ba1a9"/>
+        <stop offset=".5" stop-color="#555962"/>
+        <stop offset="1" stop-color="#35373e"/>
+      </linearGradient>
+      <linearGradient id="terminal-glass" x2="0" y2="1">
+        <stop stop-color="#282b30"/>
+        <stop offset="1" stop-color="#08090c"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#terminal-case)" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
+    <path fill="url(#terminal-glass)" stroke="#000" stroke-width="1.4" d="M21 6h22q15 0 15 15v22q0 15-15 15H21Q6 58 6 43V21Q6 6 21 6Z"/>
+    <path stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" d="m17 20 12 10-12 10"/>
+    <path fill="#f8faff" d="M31 41h17v4H31z"/>
+  </symbol>
+  <symbol id="mail" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="mail-sky" x2="0" y2="1">
+        <stop stop-color="#1680ff"/>
+        <stop offset="1" stop-color="#54dffa"/>
+      </linearGradient>
+      <linearGradient id="mail-paper" x2="0" y2="1">
+        <stop stop-color="#fff"/>
+        <stop offset="1" stop-color="#e4f4ff"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#mail-sky)" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
+    <rect x="9" y="16.7" width="46" height="33" rx="5.5" fill="#0075d9" opacity=".4"/>
+    <rect x="9" y="15" width="46" height="33" rx="5.5" fill="url(#mail-paper)"/>
+    <path stroke="#259ffa" stroke-width="2.2" d="m10 47 17-15m27 15L37 32"/>
+    <path fill="#fff" stroke="#259ffa" stroke-width="2.7" stroke-linejoin="round" d="m9 17 20 17q3 2.6 6 0l20-17"/>
+  </symbol>
+  <symbol id="folder" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="folder-back" x2="0" y2="1">
+        <stop stop-color="#50bdfd"/>
+        <stop offset="1" stop-color="#0076cf"/>
+      </linearGradient>
+      <linearGradient id="folder-cover" x2="0" y2="1">
+        <stop stop-color="#b1ecff"/>
+        <stop offset=".08" stop-color="#83d8ff"/>
+        <stop offset="1" stop-color="#3daaf6"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#folder-back)" d="M3 13q0-5 5-5h12q3 0 5 2l4 4h27q5 0 5 5v32q0 5-6 5H9q-6 0-6-5Z"/>
+    <path stroke="#a7e8ff" stroke-width="1.4" d="M4 13q0-4 4-4h12q3 0 5 2l4 4h27q4 0 4 4"/>
+    <rect x="6" y="18" width="52" height="34" rx="3" fill="#d5f0ff"/>
+    <rect x="4" y="21" width="56" height="30" rx="3" fill="#fff"/>
+    <path fill="url(#folder-cover)" stroke="#5fabef" stroke-width=".9" d="M1.6 27q-.2-4 4.4-4h52q4.6 0 4.4 4L61 51q-.2 5-6 5H9q-5.8 0-6-5Z"/>
+  </symbol>
+  <symbol id="social" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="social-glass" x2=".25" y2="1">
+        <stop stop-color="#2b2c30"/>
+        <stop offset="1" stop-color="#030304"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#social-glass)" stroke="#54565c" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
+    <path fill="#fff" fill-rule="evenodd" d="M13 14h12.3l9.1 13.2L46 14h4.3L36.4 29.9 51 51H38.8l-10-14.4L16.2 51H12l14.9-17.1Zm5.9 3.1 21.5 30.8h4.7L23.6 17.1Z"/>
+  </symbol>
+  <symbol id="phase" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="phase-field" x2=".55" y2="1">
+        <stop stop-color="#5652cf"/>
+        <stop offset=".56" stop-color="#232070"/>
+        <stop offset="1" stop-color="#0b103f"/>
+      </linearGradient>
+      <linearGradient id="phase-signal">
+        <stop stop-color="#68caff"/>
+        <stop offset=".42" stop-color="#91ffff"/>
+        <stop offset=".78" stop-color="#9aa5ff"/>
+        <stop offset="1" stop-color="#e898ff"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#phase-field)" stroke="#626fd7" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
+    <g stroke="url(#phase-signal)" stroke-linecap="round">
+      <path stroke-width="8" opacity=".16" d="M8 32q8 0 12-11T32 32 44 43t12-11"/>
+      <path stroke-width="2.4" opacity=".8" d="M8 32C20 32 20 48 32 32S46 16 56 32"/>
+      <path stroke-width="3.7" d="M8 32C22 32 18 1 32 32S43 32 56 32"/>
+    </g>
+    <circle cx="32" cy="32" r="3" fill="white"/>
+  </symbol>
+  <symbol id="trash" viewBox="0 0 64 64" fill="none" stroke="none">
+    <defs>
+      <linearGradient id="trash-silver">
+        <stop stop-color="#7c8490"/>
+        <stop offset=".13" stop-color="#d4dbe0"/>
+        <stop offset=".32" stop-color="#fbfdff"/>
+        <stop offset=".55" stop-color="#e0e7ed"/>
+        <stop offset=".87" stop-color="#a8b2bd"/>
+        <stop offset="1" stop-color="#ecf0f5"/>
+      </linearGradient>
+      <linearGradient id="trash-inside" x2=".75" y2=".25">
+        <stop stop-color="#606774"/>
+        <stop offset="1" stop-color="#b7bfc8"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#trash-silver)" stroke="#919ba6" d="m8 11 5 44c1 8 37 8 38 0l5-44Z"/>
+    <path stroke="#526073" stroke-width="1.7" stroke-linecap="round" opacity=".4" d="m14 21 3 32m4-31 1.8 33m5-32 .8 32m6-32-.5 32m7-33-1.6 33m8.5-34-2.8 32m6.5-33-3 31"/>
+    <ellipse cx="32" cy="11.5" rx="24.8" ry="8.2" fill="url(#trash-silver)"/>
+    <ellipse cx="32" cy="10.5" rx="23" ry="6.4" fill="url(#trash-inside)" stroke="#fff" stroke-width="2.2"/>
+  </symbol>
+</svg>
