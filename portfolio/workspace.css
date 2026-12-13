@@ -114,14 +114,15 @@
   column-gap:1.4ch; margin:.06em 0 .2em; animation:listed .21s ease-out;
 }
 @keyframes listed { from { opacity:0; transform:translateY(3px) } }
-.directory .guide {
+.directory a {
   display:inline-flex; align-items:center; justify-self:start;
   color:var(--ice); font-weight:700; padding:.09em 0; gap:.54ch;
 }
 .duck { transform-origin:50% 90%; pointer-events:none }
-.directory .duck { width:1.28em; height:1.28em; flex:none }
+.story img { border-radius:22.5%; pointer-events:none }
+.directory :is(.duck,.story img) { width:1.28em; height:1.28em; flex:none }
 .directory .external { width:.78em; height:.78em; fill:none }
-.directory .guide:hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
+.directory a:hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
 .directory p { color:#9ba5bb; font-size:.9em }
 .directory p::before { content:"# " }
 @container (max-width:37rem) {
@@ -149,14 +150,14 @@
 .output button,.output a { color:var(--ice); justify-content:flex-start }
 .help { display:grid; grid-template-columns:max-content 1fr; gap:.22em 1.3em }
 .shell-tools {
-  position:absolute; left:50%; transform:translateX(-50%); bottom:1.5%;
+  position:absolute; width:max-content; left:50%; transform:translateX(-50%); bottom:1.5%;
   gap:clamp(.16rem,.8cqw,.56rem); padding:.31em .47em .45em;
   border-radius:clamp(.72rem,2.3cqw,1.2rem); background:#e0e8fd30;
   border:1px solid #ffffff54; backdrop-filter:blur(14px) saturate(1.5);
   box-shadow:inset 0 0 0 1px #0001,0 4px 12px #050b2d40;
 }
-.shell-tools :is(a,button) { position:relative; display:block }
-.shell-tools svg {
+.shell-tools :is(a,button) { position:relative; display:block; flex:none }
+.shell-tools :is(svg,img) {
   display:block; width:min(9cqw,12.5cqh,3.2rem); height:auto; aspect-ratio:1;
   filter:drop-shadow(0 2px 2px #0005); transition:transform .16s;
 }
@@ -168,7 +169,7 @@
 }
 .shell-tools :is(a,button):is(:focus-visible,:hover):not(.launching)::before { visibility:visible }
 #contact:target ~ .turn-frame .shell-tools:not(:hover) .message::before { visibility:visible }
-.shell-tools :is(a,button):is(:focus-visible,:hover) svg { transform:translateY(-5%) scale(1.1) }
+.shell-tools :is(a,button):is(:focus-visible,:hover) :is(svg,img) { transform:translateY(-5%) scale(1.1) }
 .desktop:has(.console:not([hidden])) #restore::after {
   content:""; position:absolute; width:4px; height:4px; left:50%; bottom:-.32em;
   transform:translateX(-50%); border-radius:50%; background:#fff;

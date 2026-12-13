@@ -13,6 +13,8 @@ const intro=get('#intro');
 const card=get('#project-list');
 const guide=card.querySelector('.guide');
 const guideCommand='open '+guide.hostname;
+const story=card.querySelector('.story');
+const storyCommand='open story';
 const cd=get('#cmd-cd');
 const ls=get('#cmd-ls');
 const firstLine=cd.parentElement;
@@ -206,10 +208,11 @@ function list() {
 }
 function showHelp() {
   const help=write('','output help');
-  for(const [name,description] of [
+  for(const [name,description,project] of [
     ['ls','List this directory'],
     [path==='~'?'cd projects':'cd ..',path==='~'?'Enter projects':'Go up one level'],
-    [guideCommand,'Read the vibe coding guide'],
+    [guideCommand,'Read the vibe coding guide',guide],
+    [storyCommand,'A Story or Two on the App Store',story],
     ['pwd','Show the current path'],
     ['whoami','About Andrew'],
     ['contact','Get in touch'],
@@ -217,7 +220,7 @@ function showHelp() {
   ]) {
     const text=document.createElement('span');
     text.textContent=description;
-    const link=name===guideCommand ? guide.cloneNode(false) : action(name,name);
+    const link=project ? project.cloneNode(false) : action(name,name);
     link.textContent=name;
     help.append(link,text);
   }
@@ -260,6 +263,11 @@ function run(raw) {
     case 'open projects/'+guide.hostname: case 'open ~/projects/'+guide.hostname:
       (pane.classList.contains('zoomed') ? guide : dockGuide).click();
       break;
+    case storyCommand: case 'story': case 'open storyortwo': case 'open story-or-two':
+    case 'open a story or two': case 'open a story or two.app':
+    case 'open projects/story': case 'open ~/projects/story':
+      story.click();
+      break;
     case 'clear':
       intro.hidden=true;
       log.replaceChildren();
@@ -283,7 +291,7 @@ input.addEventListener('keydown',e=>{
     cursor=Math.max(0,Math.min(commands.length,cursor+(e.key==='ArrowDown'?1:-1)));
     input.value=commands[cursor]??draft;
   } else if(e.key==='Tab' && input.value && !e.shiftKey) {
-    const options=['cd projects','cd ..','ls',guideCommand,'open guide','help','whoami','pwd','clear','contact'];
+    const options=['cd projects','cd ..','ls',guideCommand,'open guide',storyCommand,'help','whoami','pwd','clear','contact'];
     const match=options.filter(v=>v.startsWith(input.value));
     if(match.length===1 && match[0]!==input.value) {
       e.preventDefault();
