@@ -20,9 +20,9 @@
   <link rel="preload" href="/portfolio/assets/machine.webp?v=7" as="image">
   <link rel="preload" href="/portfolio/assets/sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/style.css?v=30">
-  <link rel="stylesheet" href="/portfolio/workspace.css?v=31">
+  <link rel="stylesheet" href="/portfolio/workspace.css?v=32">
   <link rel="stylesheet" href="/portfolio/turn.css?v=30">
-  <script type="module" src="/portfolio/turn.js?v=31"></script>
+  <script type="module" src="/portfolio/turn.js?v=32"></script>
   <script type="module" src="/portfolio/portrait.js?v=30"></script>
 </head>
 <body>
@@ -97,10 +97,9 @@
                       <button type="button" aria-label="Minimize window" id="minimize">−</button>
                       <button type="button" aria-label="Zoom window" id="zoom">+</button>
                     </div>
-                    <span class="window-title"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#folder"/></svg><span id="title-path">~</span><span class="process"> — -zsh</span><span class="geometry"> — 80×24</span></span>
+                    <span class="window-title"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#folder"/></svg><span id="title-path">~</span><span class="process"> — -zsh</span><span class="geometry"> — 80×24</span></span>
                     <button type="button" id="skip" aria-label="Skip typing">Skip</button>
                     <button type="button" id="replay" aria-label="Replay typing" hidden>Replay</button>
-                    <button type="button" id="back-terminal" hidden>Close project</button>
                   </div>
                   <section id="terminal" aria-label="Project terminal">
                     <div id="shell" tabindex="0" aria-label="Terminal output">
@@ -111,16 +110,11 @@
                         <div id="project-list" class="directory" hidden>
                           <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer"
                              aria-label="aipoignantguide.com — A(i) Poignant Guide to Vibe Coding (opens in a new tab)">
-                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>
+                            <svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#duck"/></svg>
                             aipoignantguide.com
                             <svg class="glyph external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
                           </a>
                           <p>Illustrated guide to vibe coding</p>
-                          <button id="preview" type="button" aria-label="Open Phase Shift">
-                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
-                            phase-shift/
-                          </button>
-                          <p>Interactive light sculpture</p>
                         </div>
                       </div>
                       <div id="history" role="log" aria-label="Command history"></div>
@@ -136,36 +130,16 @@
                       </form>
                     </div>
                   </section>
-                  <article id="demo" hidden>
-                    <div class="project-title">
-                      <h2 tabindex="-1">Phase Shift</h2>
-                      <span>Sample project</span>
-                    </div>
-                    <p>Move across the light to bend it. Tap to send a ripple.</p>
-                    <div class="sculpture">
-                      <canvas aria-label="Interactive blue light sculpture"></canvas>
-                      <div class="transport">
-                        <div role="group" aria-label="Shape">
-                          <button type="button" data-mode="wave" aria-pressed="true">Wave</button>
-                          <button type="button" data-mode="orbit" aria-pressed="false">Orbit</button>
-                          <button type="button" data-mode="helix" aria-pressed="false">Helix</button>
-                        </div>
-                        <button type="button" id="playback" class="icon-btn" aria-label="Pause animation">
-                          <svg class="glyph pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12"/></svg><svg class="glyph play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l12-8Z"/></svg>
-                        </button>
-                      </div>
-                    </div>
-                  </article>
                 </div>
                 <nav class="shell-tools" aria-label="Dock">
-                  <button type="button" id="show-files" class="finder" aria-label="Show projects" data-tip="Show projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#finder"/></svg></button>
-                  <a href="#top" class="browser" aria-label="Back to top" data-tip="Back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#browser"/></svg></a>
-                  <a href="/resume/#contact" class="message" aria-label="Send a message" data-tip="Send a message"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#mail"/></svg></a>
-                  <a href="https://x.com/dbmigrate" class="x-app" aria-label="Follow @dbmigrate on X" data-tip="Follow @dbmigrate on X"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#social"/></svg></a>
-                  <button type="button" id="restore" class="terminal" aria-label="Terminal" data-tip="Terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#terminal"/></svg></button>
-                  <button type="button" id="open-phase" class="phase" aria-label="Open Phase Shift demo" data-tip="Open Phase Shift demo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#phase"/></svg></button>
-                  <button type="button" id="projects-folder" class="folder" aria-label="Projects folder" data-tip="Projects folder"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#folder"/></svg></button>
-                  <button type="button" id="trash" class="trash" aria-label="Clear terminal" data-tip="Clear terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg#trash"/></svg></button>
+                  <button type="button" id="show-files" class="finder" aria-label="Show projects" data-tip="Show projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#finder"/></svg></button>
+                  <a href="#top" class="browser" aria-label="Back to top" data-tip="Back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#browser"/></svg></a>
+                  <a href="/resume/#contact" class="message" aria-label="Send a message" data-tip="Send a message"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#mail"/></svg></a>
+                  <a href="https://x.com/dbmigrate" class="x-app" aria-label="Follow @dbmigrate on X" data-tip="Follow @dbmigrate on X"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#social"/></svg></a>
+                  <button type="button" id="restore" class="terminal" aria-label="Terminal" data-tip="Terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#terminal"/></svg></button>
+                  <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Open A(i) Poignant Guide in a new tab" data-tip="A(i) Poignant Guide"><svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#duck"/></svg></a>
+                  <button type="button" id="projects-folder" class="folder" aria-label="Projects folder" data-tip="Projects folder"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#folder"/></svg></button>
+                  <button type="button" id="trash" class="trash" aria-label="Clear terminal" data-tip="Clear terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=32#trash"/></svg></button>
                 </nav>
                 <div role="status" aria-atomic="true">
                   <div id="visit-notice" hidden>

@@ -1,6 +1,4 @@
-import {phase} from './phase.js?v=19';
 import {keystrokes,listAt} from './commands.js?v=26';
-
 
 const app=document.querySelector('.desktop');
 const get=selector=>app.querySelector(selector);
@@ -8,9 +6,6 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pane=get('.console');
 const terminal=get('#terminal');
 const shell=get('#shell');
-const demo=get('#demo');
-const playback=get('#playback');
-const modes=[...demo.querySelectorAll('[data-mode]')];
 const input=get('#prompt');
 const form=get('#shell-form');
 const log=get('#history');
@@ -24,9 +19,6 @@ const firstLine=cd.parentElement;
 const secondLine=ls.parentElement;
 const replay=get('#replay');
 const skip=get('#skip');
-const back=get('#back-terminal');
-let sculpture,returnTo;
-
 // Simulate a local Terminal session. All displayed times are browser-local.
 const now=new Date();
 get('#login').textContent='Last login: '+now.toDateString().slice(0,10)+' '+now.toTimeString().slice(0,8)+' on ttys000';
@@ -137,50 +129,51 @@ replay.onclick=()=>{
   skip.focus({preventScroll:true});
 };
 
-function updatePlayback(playing) {
-  playback.ariaLabel=playback.title=playing?'Pause animation':'Play animation';
-  playback.classList.toggle('paused',!playing);
-}
-playback.onclick=()=>updatePlayback(sculpture.toggle());
-reduced.addEventListener('change',()=>updatePlayback(!reduced.matches));
-function select(mode) {
-  for(const button of modes) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
-  sculpture.setMode(mode);
-}
-for(const button of modes) button.onclick=()=>select(button.dataset.mode);
-
-function openProject(source) {
+// Keep real links for keyboard navigation, modifier clicks and reduced
+// motion. A normal launch takes two hops, with a shorter second arc.
+const dockGuide=get('.shell-tools .guide');
+let launching=false;
+app.addEventListener('click',async event=>{
+  const link=event.target.closest('a.guide');
+  if(!link || event.defaultPrevented || event.button!==0 ||
+     event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if(launching) {
+    event.preventDefault();
+    return;
+  }
   dismissNotice();
-  returnTo=source;
-  terminal.hidden=replay.hidden=true;
-  demo.hidden=back.hidden=false;
-  get('#title-path').textContent='~/projects/phase-shift';
-  sculpture=phase(get('#demo canvas'));
-  updatePlayback(!reduced.matches);
-  select('wave');
-  demo.scrollTop=0;
-  get('#demo h2').focus({preventScroll:true});
-}
-function closeProject() {
-  sculpture.destroy();
-  sculpture=null;
-  demo.hidden=back.hidden=true;
-  terminal.hidden=false;
-  replay.hidden=!station.closest('.cinematic');
-  setPath(path);
-  returnTo.focus({preventScroll:true});
-}
-back.onclick=closeProject;
+  const duck=link.querySelector('.duck') || dockGuide.querySelector('.duck');
+  if(reduced.matches || !duck.animate || !duck.getClientRects().length) return;
+  event.preventDefault();
+  launching=true;
+  const origin=duck.closest('a');
+  origin.classList.add('launching');
+  try {
+    await duck.animate([
+      {offset:0,transform:'none'},
+      {offset:.08,transform:'scale(1.13,.84)',easing:'ease-out'},
+      {offset:.30,transform:'translateY(-79%) rotate(-10deg)',easing:'ease-in'},
+      {offset:.53,transform:'scale(1.12,.86)',easing:'ease-out'},
+      {offset:.71,transform:'translateY(-43%) rotate(7deg)',easing:'ease-in'},
+      {offset:.89,transform:'scale(1.07,.93)',easing:'ease-out'},
+      {offset:1,transform:'none'}
+    ],660).finished;
+    // Retain target and rel without triggering this delegated handler again.
+    link.cloneNode(false).click();
+  } finally {
+    origin.classList.remove('launching');
+    launching=false;
+  }
+});
+
 window.addEventListener('hashchange',()=>{
   if(location.hash==='#contact') {
-    if(!demo.hidden) closeProject();
     pane.classList.remove('zoomed');
   }
 });
 app.addEventListener('keydown',e=>{
   if(e.key!=='Escape') return;
   if(!menu.hidden) hideMenu();
-  else if(!demo.hidden) closeProject();
   else if(pane.classList.contains('zoomed')) pane.classList.remove('zoomed');
   else if(!notice.hidden) dismissNotice();
   else input.blur();
@@ -199,7 +192,7 @@ function action(label,command) {
   const button=document.createElement('button');
   button.type='button';
   button.textContent=label;
-  button.onclick=()=>run(command,button);
+  button.onclick=()=>run(command);
   return button;
 }
 function list() {
@@ -209,7 +202,6 @@ function list() {
   }
   const item=card.cloneNode(true);
   item.removeAttribute('id');
-  item.querySelectorAll('[id]').forEach(child=>child.removeAttribute('id'));
   log.append(item);
 }
 function showHelp() {
@@ -218,7 +210,6 @@ function showHelp() {
     ['ls','List this directory'],
     [path==='~'?'cd projects':'cd ..',path==='~'?'Enter projects':'Go up one level'],
     [guideCommand,'Read the vibe coding guide'],
-    ['open phase-shift','Launch the demo'],
     ['pwd','Show the current path'],
     ['whoami','About Andrew'],
     ['contact','Get in touch'],
@@ -231,7 +222,7 @@ function showHelp() {
     help.append(link,text);
   }
 }
-function run(raw,source=input) {
+function run(raw) {
   const cmd=raw.trim() || get('#suggestion').textContent;
   if(!cmd) return;
   dismissNotice();
@@ -267,12 +258,8 @@ function run(raw,source=input) {
     }
     case guideCommand: case guide.hostname: case 'open guide': case 'guide':
     case 'open projects/'+guide.hostname: case 'open ~/projects/'+guide.hostname:
-      guide.click();
+      (pane.classList.contains('zoomed') ? guide : dockGuide).click();
       break;
-    case 'open phase-shift': case 'open projects/phase-shift': case 'open ~/projects/phase-shift':
-    case './phase-shift': case 'phase-shift': case 'cd phase-shift': case 'open phase shift':
-      follow();
-      openProject(source);return;
     case 'clear':
       intro.hidden=true;
       log.replaceChildren();
@@ -283,9 +270,7 @@ function run(raw,source=input) {
   follow();
 }
 terminal.addEventListener('click',event=>{
-  const project=event.target.closest('.directory button');
-  if(project) openProject(project);
-  else if(complete && !event.target.closest('a,button,input') && !window.getSelection().toString()) input.focus({preventScroll:true});
+  if(complete && !event.target.closest('a,button,input') && !window.getSelection().toString()) input.focus({preventScroll:true});
 });
 form.onsubmit=e=>{
   e.preventDefault();
@@ -298,7 +283,7 @@ input.addEventListener('keydown',e=>{
     cursor=Math.max(0,Math.min(commands.length,cursor+(e.key==='ArrowDown'?1:-1)));
     input.value=commands[cursor]??draft;
   } else if(e.key==='Tab' && input.value && !e.shiftKey) {
-    const options=['cd projects','cd ..','ls',guideCommand,'open guide','open phase-shift','help','whoami','pwd','clear','contact'];
+    const options=['cd projects','cd ..','ls',guideCommand,'open guide','help','whoami','pwd','clear','contact'];
     const match=options.filter(v=>v.startsWith(input.value));
     if(match.length===1 && match[0]!==input.value) {
       e.preventDefault();
@@ -312,7 +297,6 @@ const menu=get('#menu');
 let activeMenu;
 function showTerminal() {
   pane.hidden=false;
-  if(!demo.hidden) closeProject();
   if(!complete) dispatch('skipintro');
 }
 function showProjects() {
@@ -325,12 +309,10 @@ function showProjects() {
   }
 }
 function minimize() {
-  if(!demo.hidden) closeProject();
   pane.hidden=true;
   if(!pane.classList.contains('zoomed')) get('#restore').focus({preventScroll:true});
 }
 function zoom() {
-  if(!demo.hidden) closeProject();
   pane.hidden=false;
   pane.classList.toggle('zoomed');
   follow();
@@ -346,13 +328,10 @@ function replayTyping() {
 }
 get('#minimize').onclick=minimize;
 get('#close-window').onclick=()=>{
-  if(!demo.hidden) closeProject();
-  else {
-    minimize();
-    pane.classList.remove('zoomed');
-    resetIntro();
-    dispatch('skipintro');
-  }
+  minimize();
+  pane.classList.remove('zoomed');
+  resetIntro();
+  dispatch('skipintro');
 };
 get('#zoom').onclick=zoom;
 get('.window-title').ondblclick=zoom;
@@ -360,11 +339,6 @@ get('#restore').onclick=()=>{ showTerminal(); shell.focus({preventScroll:true});
 get('#help').onclick=()=>command('help');
 get('#trash').onclick=()=>command('clear');
 get('#show-files').onclick=get('#projects-folder').onclick=showProjects;
-get('#open-phase').onclick=e=>{
-  showTerminal();
-  openProject(e.currentTarget);
-};
-
 const menus={
   system:[['About Andrew',()=>command('whoami')],['Contact Andrew',()=>command('contact')],['Back to top',()=>location.hash='top']],
   app:[['Show Terminal',showTerminal],['Projects',showProjects],['Hide Terminal',minimize]],

@@ -1,5 +1,5 @@
 import {shot,lidTop,focalLength} from './sequence.js?v=30';
-import {renderIntro,resetIntro} from './workspace.js?v=31';
+import {renderIntro,resetIntro} from './workspace.js?v=32';
 import {endTime} from './commands.js?v=26';
 
 const passage=document.querySelector('.passage');
@@ -92,7 +92,7 @@ function update(now) {
   if(failed || motion.matches) return;
   // Reset an untouched performance on a full return to the portrait.
   // A small adjustment or a visitor working in the terminal keeps state.
-  if(p<.58 && time>0 && !display.querySelector('.used, #demo:not([hidden]), #prompt:focus, #prompt:not(:placeholder-shown)')) {
+  if(p<.58 && time>0 && !display.querySelector('.used, #prompt:focus, #prompt:not(:placeholder-shown)')) {
     time=0;
     resetIntro();
   }
@@ -147,7 +147,7 @@ function configure() {
     return;
   }
   setInteractive(false);
-  if(time===endTime && display.querySelector('#demo').hidden) display.querySelector('#replay').hidden=false;
+  if(time===endTime) display.querySelector('#replay').hidden=false;
   if(!loading) {
     loading=import('./desk.js?v=30').then(({makeDesk})=>{
       desk=makeDesk(canvas,gl);

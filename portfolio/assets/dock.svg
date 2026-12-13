@@ -100,27 +100,35 @@
     <path fill="url(#social-glass)" stroke="#54565c" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
     <path fill="#fff" fill-rule="evenodd" d="M13 14h12.3l9.1 13.2L46 14h4.3L36.4 29.9 51 51H38.8l-10-14.4L16.2 51H12l14.9-17.1Zm5.9 3.1 21.5 30.8h4.7L23.6 17.1Z"/>
   </symbol>
-  <symbol id="phase" viewBox="0 0 64 64" fill="none" stroke="none">
+  <!-- Pip, the guide's rubber duck. -->
+  <symbol id="duck" viewBox="0 0 64 64" stroke="none">
     <defs>
-      <linearGradient id="phase-field" x2=".55" y2="1">
-        <stop stop-color="#5652cf"/>
-        <stop offset=".56" stop-color="#232070"/>
-        <stop offset="1" stop-color="#0b103f"/>
-      </linearGradient>
-      <linearGradient id="phase-signal">
-        <stop stop-color="#68caff"/>
-        <stop offset=".42" stop-color="#91ffff"/>
-        <stop offset=".78" stop-color="#9aa5ff"/>
-        <stop offset="1" stop-color="#e898ff"/>
+      <radialGradient id="pip-gold" cx=".4" cy=".22" r=".8">
+        <stop stop-color="#fff67c"/><stop offset=".55" stop-color="#ffda26"/>
+        <stop offset=".85" stop-color="#ffb506"/><stop offset="1" stop-color="#e87c03"/>
+      </radialGradient>
+      <radialGradient id="pip-head" cx=".37" cy=".24" r=".8">
+        <stop stop-color="#fff9a4"/><stop offset=".42" stop-color="#ffe346"/>
+        <stop offset=".8" stop-color="#ffc012"/><stop offset="1" stop-color="#f49506"/>
+      </radialGradient>
+      <linearGradient id="pip-bill" x2="0" y2="1">
+        <stop stop-color="#ffac31"/><stop offset=".5" stop-color="#ff7020"/>
+        <stop offset="1" stop-color="#db380a"/>
       </linearGradient>
     </defs>
-    <path fill="url(#phase-field)" stroke="#626fd7" d="M21 2h22c13.4 0 19 5.6 19 19v22c0 13.4-5.6 19-19 19H21C7.6 62 2 56.4 2 43V21C2 7.6 7.6 2 21 2Z"/>
-    <g stroke="url(#phase-signal)" stroke-linecap="round">
-      <path stroke-width="8" opacity=".16" d="M8 32q8 0 12-11T32 32 44 43t12-11"/>
-      <path stroke-width="2.4" opacity=".8" d="M8 32C20 32 20 48 32 32S46 16 56 32"/>
-      <path stroke-width="3.7" d="M8 32C22 32 18 1 32 32S43 32 56 32"/>
-    </g>
-    <circle cx="32" cy="32" r="3" fill="white"/>
+    <path fill="url(#pip-gold)" d="M26 29C15 35 9 33 5 27c-2-3-4-1-3 6 2 18 11 26 28 26 17 0 26-6 26-17 0-7-5-12-11-14Z"/>
+    <path fill="#ffec7c" d="M4 30c4 6 12 6 19 2C16 38 7 38 4 30Z"/>
+    <circle cx="38.5" cy="21" r="17.3" fill="url(#pip-head)"/>
+    <path d="M25 16q3-9 13-10" fill="none" stroke="#fffbd0" stroke-width="2.3" stroke-linecap="round" opacity=".85"/>
+    <path d="M47 25q8 1 14-3c4-2 3 6-4 9-5 2-10-1-10-6Z" fill="#db4710"/>
+    <path d="M46 22c5 1 10-4 15-2 5 3-3 8-10 7-3 0-5-2-5-5Z" fill="url(#pip-bill)"/>
+    <path d="M52 22l6-1" stroke="#ffd87b" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="42.5" cy="18.5" r="3.8" fill="#402319"/>
+    <circle cx="43.5" cy="17" r="1.4" fill="white"/>
+    <path d="M38 12q3-2 7-.7" fill="none" stroke="#9e5406" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M13 39c7 3 16-7 24 0 7 7-2 15-12 13-6-1-11-7-12-13Z" fill="#d47b06" opacity=".55"/>
+    <path d="M12 37c10 2 15-6 24 0 9 7-2 15-12 12-7-2-10-7-12-12Z" fill="url(#pip-head)"/>
+    <path d="M17 39c7 1 10-4 16-1" stroke="#fff7a4" stroke-width="1.7" stroke-linecap="round" fill="none"/>
   </symbol>
   <symbol id="trash" viewBox="0 0 64 64" fill="none" stroke="none">
     <defs>

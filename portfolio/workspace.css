@@ -20,7 +20,7 @@
 }
 .desktop .icon-btn { width:2.25rem; height:2.25rem; border-radius:.55rem; color:var(--muted) }
 .desktop .icon-btn:hover { color:white; background:#ffffff0d }
-.menubar,.status-icons,.terminal-bar,.lights,.window-title,.shell-tools,.project-title,.transport {
+.menubar,.status-icons,.terminal-bar,.lights,.window-title,.shell-tools {
   display:flex; align-items:center;
 }
 .menubar {
@@ -58,8 +58,8 @@
   box-shadow:0 0 0 1px #0d0e1c91,0 14px 34px #07071b8c,0 2px 6px #03041755;
   border:1px solid #b6bdce54; container-type:size;
 }
-.console.zoomed,.console:has(#demo:not([hidden])) { inset:max(6.2%,1.5rem) 0 0; z-index:2; border-radius:0 }
-.desktop:has(.console.zoomed:not([hidden]), #demo:not([hidden])) .shell-tools { visibility:hidden }
+.console.zoomed { inset:max(6.2%,1.5rem) 0 0; z-index:2; border-radius:0 }
+.desktop:has(.console.zoomed:not([hidden])) .shell-tools { visibility:hidden }
 .terminal-bar {
   flex:none; position:relative; min-height:clamp(1.94rem,12.2cqh,2.65rem);
   padding-inline:clamp(.65rem,2cqw,1rem);
@@ -114,14 +114,14 @@
   column-gap:1.4ch; margin:.06em 0 .2em; animation:listed .21s ease-out;
 }
 @keyframes listed { from { opacity:0; transform:translateY(3px) } }
-.directory :is(a,button) {
+.directory .guide {
   display:inline-flex; align-items:center; justify-self:start;
-  color:#89baff; font-weight:700; padding:.09em 0; gap:.54ch;
+  color:var(--ice); font-weight:700; padding:.09em 0; gap:.54ch;
 }
-.directory .guide { color:var(--ice) }
-.directory .glyph { width:1.03em; height:1.03em; fill:#36c1fa33 }
+.duck { transform-origin:50% 90%; pointer-events:none }
+.directory .duck { width:1.28em; height:1.28em; flex:none }
 .directory .external { width:.78em; height:.78em; fill:none }
-.directory :is(a,button):hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
+.directory .guide:hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
 .directory p { color:#9ba5bb; font-size:.9em }
 .directory p::before { content:"# " }
 @container (max-width:37rem) {
@@ -166,38 +166,13 @@
   background:#282938f5; border:1px solid #ffffff45; color:#fff; padding:.3rem .59rem;
   border-radius:.43rem; font-size:.83rem; white-space:nowrap; visibility:hidden;
 }
-.shell-tools :is(a,button):is(:focus-visible,:hover)::before { visibility:visible }
+.shell-tools :is(a,button):is(:focus-visible,:hover):not(.launching)::before { visibility:visible }
 #contact:target ~ .turn-frame .shell-tools:not(:hover) .message::before { visibility:visible }
 .shell-tools :is(a,button):is(:focus-visible,:hover) svg { transform:translateY(-5%) scale(1.1) }
 .desktop:has(.console:not([hidden])) #restore::after {
   content:""; position:absolute; width:4px; height:4px; left:50%; bottom:-.32em;
   transform:translateX(-50%); border-radius:50%; background:#fff;
 }
-
-#demo {
-  padding:clamp(1rem,4.2cqh,2rem) clamp(1rem,5cqw,4rem);
-  overflow:auto; min-height:0; flex:1; scrollbar-width:thin;
-  background:linear-gradient(138deg,#0b1624,#03070c);
-}
-.project-title { justify-content:space-between }
-.project-title h2 { font-size:clamp(1.65rem,3.15vw,2.9rem); letter-spacing:-.05em }
-.project-title h2:focus { outline:none }
-.project-title span { color:var(--steel); font-size:.83rem; font-weight:500 }
-#demo p { color:#aebed1; margin:.7rem 0 1.2rem; font-size:.98rem }
-.sculpture {
-  overflow:hidden; border-radius:1.18rem; border:1px solid #293647;
-  background:#050a12; box-shadow:0 1rem 2rem #01020736;
-}
-.sculpture canvas { display:block; width:100%; height:clamp(10rem,calc(86cqh - 13.5rem),35rem); cursor:crosshair }
-.transport { padding:.72rem .93rem; justify-content:space-between; background:#101926; border-top:1px solid var(--line) }
-.transport button { font-size:.86rem; padding:.5rem 1.05rem; border-radius:4rem; color:#a6b8cc }
-.transport button:hover { color:white }
-.transport button[aria-pressed="true"] { color:var(--ice); background:#193649 }
-#playback { border-radius:50%; background:#21374a; color:#ccf6ff; padding:0 }
-#playback:hover { color:white; background:#2b506b }
-#playback .pause { stroke-width:3 }
-#playback .play { fill:currentColor; width:1rem }
-#playback.paused .pause,#playback:not(.paused) .play { display:none }
 
 @container (max-width:60rem) { [data-menu=window] { display:none !important } }
 @container (max-width:50rem) { [data-menu=view] { display:none !important } }
@@ -215,7 +190,6 @@
   .menubar { font-size:.76rem }
   #login { font-size:.79rem; text-overflow:ellipsis; overflow:hidden }
   #terminal { font-size:1rem }
-  .project-title span { display:none }
   .directory p { font-size:.82rem }
   .help { grid-template-columns:1fr; gap:0; font-size:.9rem }
   .help span { margin-bottom:.35rem }
@@ -232,12 +206,6 @@
 }
 @container (max-height:18rem) {
   #shell { padding:.45rem .72rem }
-  #demo { padding:.72rem 1rem }
-  .project-title h2 { font-size:1.45rem }
-  #demo p { margin:.32rem 0 .55rem; font-size:.9rem }
-  .transport { gap:.2rem; padding:.34rem .5rem }
-  .transport button { padding:.43rem .63rem }
-  .sculpture canvas { height:clamp(5.5rem,calc(100cqh - 10.45rem),14rem) }
 }
 @container (max-height:13rem) {
   #login { display:none }
