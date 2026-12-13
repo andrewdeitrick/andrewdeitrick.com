@@ -27,8 +27,8 @@
   <script type="importmap">
     {"imports":{"/portfolio/vendor/three.core.min.js":"/portfolio/vendor/three.core.min.js?v=33"}}
   </script>
-  <link rel="modulepreload" href="/portfolio/turn.js?v=35">
-  <link rel="modulepreload" href="/portfolio/portrait.js?v=33">
+  <link rel="modulepreload" href="/portfolio/turn.js?v=36">
+  <link rel="modulepreload" href="/portfolio/portrait.js?v=36">
   <style>
     /* Keep the project and contact links available even if a CDN returns empty files. */
     html:not(.basic) #basic-view, .basic .passage { display:none }
@@ -51,8 +51,8 @@
       const styles = [...document.querySelectorAll('link[rel="stylesheet"][href^="/portfolio/"]')];
       if (styles.some(link => !link.sheet?.cssRules.length)) throw Error('Missing portfolio styles');
       const modules = await Promise.all([
-        import('/portfolio/turn.js?v=35'),
-        import('/portfolio/portrait.js?v=33')
+        import('/portfolio/turn.js?v=36'),
+        import('/portfolio/portrait.js?v=36')
       ]);
       // An empty JS response is a valid module, but cannot signal readiness.
       if (!modules.every(module => module.ready)) throw Error('Incomplete portfolio');

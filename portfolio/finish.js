@@ -47,24 +47,37 @@ export function finish(group) {
     `+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 st=materialPoint.xz+materialPoint.y*vec2(.26,.79);
-      float grain=fract(sin(dot(floor(st*6.),vec2(.06711,.00584)))*43758.5)-.5;
+      vec2 noisePoint=floor(st*5.7);
+      float grain=fract(52.982*fract(dot(noisePoint,vec2(.06711,.00584))))-.5;
       float bump=0.;
       float nail=0.;
+      float gloss=0.;
       vec3 led=vec3(0.);
       #ifdef FLESH
         vec2 tile=abs(fract(st*.018)*2.-1.);
         float fine=relief(vec2(177.,478.)+vec2(76.,76.)*tile,2.4);
-        float x=digit.x,t=digit.y,face=smoothstep(.04,.7,digit.z);
-        // Locate the two interphalangeal joints on the second finger
-        // in the 1254 x 870 human portrait. Vary width between fingers.
+        float x=digit.x,t=digit.y;
+        float actualFinger=smoothstep(.17,.48,t);
+        if(digit.w>3.5) actualFinger=smoothstep(1.21,1.74,t);
+        float face=smoothstep(.04,.7,digit.z)*actualFinger;
+        // Match the spacing of the creases on three different fingers
+        // in the portrait. Strip off the baked lighting at a coarser mip.
         float delta=t-1.0;
-        float along=delta*(delta<0.?44.:51.)+x*(digit.w-1.5);
-        vec2 sampleAt=vec2(592.+along,668.+.14*along+11.5*x);
+        float along=delta*(delta<0.?47.:51.);
+        vec2 sampleAt=vec2(592.+along,668.+.14*along+12.5*x);
+        if(digit.w>1.5 && digit.w<2.5)
+          sampleAt=vec2(606.-along,705.+.12*along-12.*x);
+        if(digit.w<.5 || digit.w>3.5)
+          sampleAt=vec2(591.+along,747.+.08*along+11.5*x);
         float coverage=face*smoothstep(.46,.71,t)*(1.-smoothstep(2.12,2.27,t));
         float lines=relief(sampleAt,2.62)*coverage;
+        float mottling=relief(sampleAt,3.9)*coverage;
         float fold=min(abs(delta),abs(t-2.));
         float warmth=face*(1.-smoothstep(.03,.27,fold));
-        float ao=1.-smoothstep(.59,1.,abs(x))*.29;
+        // Occlusion between the fingers falls off quickly towards the nail.
+        float inner=smoothstep(.29,.98,abs(x))*actualFinger;
+        float ao=1.-inner*(.59-.38*smoothstep(.25,2.,t));
+        ao*=1.-.14*face*(1.-smoothstep(.19,.8,t));
         // The dorsal texture follows the tendons toward the wrist. Read
         // only local contrast from the hand in the original photo so
         // lighting and perspective still come from the live 3D scene.
@@ -73,21 +86,31 @@ export function finish(group) {
         float back=smoothstep(45.,77.,materialPoint.z)*(1.-smoothstep(137.,169.,materialPoint.z))
           *smoothstep(45.,62.,materialPoint.y)*(1.-smoothstep(45.,66.,abs(dorsal.y-730.)));
         float sinew=relief(dorsal,3.35)*back;
-        float cut=t-floor(t+.5)+.025*x*x+.009*sin(x*6.+digit.w);
-        float wrinkle=min(abs(cut+.025),abs(cut-.039+.015*x));
+        // A soft branching vein runs alongside the index and middle
+        // metacarpals. Anchor the relief to the undeformed hand surface.
+        float lane=p.x-.32*p.y+1.6*sin(p.y*.27)+2.4*sin(p.y*.107);
+        float vein=exp(-.17*(lane+9.)*(lane+9.));
+        vein+=.57*exp(-.32*pow(abs(lane+9.+.5*(p.y-36.)),2.))*(1.-smoothstep(28.,41.,p.y));
+        vein*=back*smoothstep(3.,25.,p.y);
+        diffuseColor.rgb*=1.-vec3(.135,.062,.046)*vein;
+        float cut=t-floor(t+.5)+.064*x*x+.012*sin(x*6.+digit.w)+fine*.143;
+        float wrinkle=min(abs(cut+.03-.011*x),abs(cut-.046+.034*x));
+        wrinkle=min(wrinkle,abs(cut+.094+.018*cos(x*6.+digit.w))+.018);
         float width=clamp(.55*fwidth(cut),.011,.035);
         float crease=(1.-smoothstep(.0,width*1.85,wrinkle))*warmth;
         float freckle=relief(vec2(168.,460.)+tile*vec2(88.,91.),3.);
-        diffuseColor.rgb*=clamp(1.+fine*1.28+freckle*1.51+grain*.056+lines*3.4+sinew*2.36-.178*crease,.45,1.58);
+        diffuseColor.rgb*=clamp(1.+fine*1.35+freckle*1.32+grain*.063+lines*2.34+mottling*1.71+sinew*2.16-.19*crease,.45,1.58);
         float knuckle=back*(1.-smoothstep(2.,15.,abs(p.y)));
-        vec3 flush=vec3(1.09,.79,.76);
-        diffuseColor.rgb*=mix(vec3(1.),flush,clamp(warmth+knuckle*.71+face*smoothstep(2.14,2.7,t)*.64,0.,1.))*ao;
-        bump=.56*fine+.92*lines+1.27*sinew-.085*crease;
+        vec3 flush=vec3(1.08,.731,.701);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,.82,.77),smoothstep(.39,.96,abs(x))*face);
+        diffuseColor.rgb*=mix(vec3(1.),flush,clamp(warmth*.88+knuckle*.93+face*smoothstep(2.12,2.68,t)*.85,0.,1.))*ao;
+        bump=.62*fine+.88*lines+1.05*sinew-.082*crease+.31*vein;
+        gloss=.05*face+.065*knuckle-.17*crease;
 
         // The nail follows the convex finger surface. A thin raised
         // cuticle sits around a translucent nail bed with a paler tip.
-        float v=(t-2.595+.018*sin(4.7*digit.w))/(digit.w>3.5?.269:.339);
-        float u=(x-.05*sin(2.36*digit.w)+v*.028)/(.627-.012*digit.w);
+        float v=(t-2.59+.024*sin(4.7*digit.w))/(digit.w>3.5?.314:.358);
+        float u=(x-.064*sin(2.36*digit.w)+v*.035)/(.661-.009*digit.w);
         float shape=pow(pow(abs(u),3.2)+pow(abs(v+.095*u*u),3.),.323);
         float aa=clamp(fwidth(shape)*.46,.036,.19);
         nail=face*(1.-smoothstep(.96-aa,.96+aa,shape));
@@ -95,11 +118,12 @@ export function finish(group) {
         float halfMoon=1.-smoothstep(.20,.32,length(vec2(u*.43,v+.98)));
         float freeEdge=smoothstep(.68,.84,v+.19*u*u);
         float shine=relief(vec2(674.+11.*v,682.+9.8*u+1.3*v),1.65);
-        vec3 bed=vec3(.55,.228,.194)*(1.+shine*1.68+grain*.025);
+        vec3 bed=vec3(.652,.231,.185)*(1.+shine*1.16+grain*.038);
+        bed+=vec3(.048,.047,.035)*(1.-smoothstep(.24,.8,abs(u)));
         bed+=vec3(.086,.082,.077)*halfMoon+vec3(.19,.208,.16)*freeEdge;
-        bed*=1.-.21*smoothstep(.69,1.01,shape);
-        diffuseColor.rgb=mix(diffuseColor.rgb,bed,nail)*(1.-.41*foldEdge);
-        bump=mix(bump,.22*(1.-shape*shape)+.008*sin(32.*u)+.041*shine,nail)-.105*foldEdge;
+        bed*=1.-.24*smoothstep(.7,1.02,shape);
+        diffuseColor.rgb=mix(diffuseColor.rgb,bed,nail)*(1.-.46*foldEdge);
+        bump=mix(bump,.12*(1.-shape*shape)+.002*sin(29.*u)+.025*shine,nail)-.055*foldEdge;
       #elif defined(SLEEVE)
         float t=digit.y;
         float groove=smoothstep(.013,.027,min(abs(t-.26),abs(t-.661)));
@@ -122,7 +146,7 @@ export function finish(group) {
       #endif
     `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      roughnessFactor=mix(roughnessFactor,.265,nail);
+      roughnessFactor=mix(roughnessFactor-gloss,.298,nail);
     `).replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
       vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
@@ -135,9 +159,18 @@ export function finish(group) {
         // A warm scatter through the thin sides of the fingers, under
         // the cool lighting cast by the screen.
         float rim=pow(clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.),2.);
-        outgoingLight+=vec3(.109,.021,.009)*rim;
+        outgoingLight+=vec3(.112,.022,.011)*rim;
         float light=clamp(dot(normal,normalize(vec3(-.42,.81,.21))),0.,1.);
-        outgoingLight+=vec3(.035,.053,.069)*light*light*light;
+        // Screen light grazes the silhouette. Keep the skin warm where
+        // reflected blue would otherwise mask the folds of the knuckles.
+        float facing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+        // Soft shadow in the spaces between fingers and a cool edge
+        // along the side facing the laptop display.
+        outgoingLight*=vec3(.90,.80,.79)*(.79+.21*facing)*(.5+.5*ao);
+        outgoingLight+=vec3(.026,.005,.003)*ao;
+        float edge=pow(max(0.,dot(normal,normalize(vec3(-.66,.72,.19)))),5.);
+        outgoingLight+=vec3(.021,.05,.081)*edge*(.34+.66*rim);
+        outgoingLight+=vec3(.022,.041,.064)*light*light*light;
       #endif
       outgoingLight+=led;
       #include <opaque_fragment>

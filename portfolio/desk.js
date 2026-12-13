@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js?v=33';
-import {makeHands} from './hands.js?v=34';
+import {makeHands} from './hands.js?v=36';
 import {focalLength} from './sequence.js?v=33';
-import {finish} from './finish.js?v=34';
+import {finish} from './finish.js?v=36';
 import {makeKeyboard,deck} from './keyboard.js?v=34';
 
 // Long studio strip lights reflected in the articulated steel. Bake once,

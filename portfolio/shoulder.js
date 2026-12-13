@@ -49,10 +49,90 @@ function scales() {
   return pieces.sort((p,q)=>p.land-q.land);
 }
 
+// The clasp is seen from the opposite side of the keyboard. Follow each
+// exposed left digit separately so the interleaved right hand stays in front.
+// Paint into the assembly atlas once, before the tiles split for flight.
+function fingertipArmor(g) {
+  g.save();
+  g.translate(470,530);
+  g.scale(.5,.5);
+  function plate(outline,x,y,angle,length,height,extended=false) {
+    g.save();
+    const mask=new Path2D(outline);
+    g.clip(mask);
+    g.translate(x,y);
+    g.rotate(angle);
+    g.scale(length/160,height/80);
+    const band=(colors)=>{
+      const gray=g.createLinearGradient(0,-40,0,40);
+      colors.forEach((color,i)=>gray.addColorStop(i/(colors.length-1),color));
+      return gray;
+    };
+    const graphite=band(['#576e8a','#111720','#344356','#121721','#050508']);
+    const shell=band(['#4a5e76','#cbd4e3','#8b8e9c','#5d606e','#343741','#171a22','#070910']);
+    g.fillStyle=graphite;
+    g.fillRect(-45,-70,440,150);
+    // Hinge, polished shoulder and a continuous graphite grip.
+    g.fillStyle=band(['#111824','#718299','#15171d','#8990a1','#1b2333','#06080c']);
+    g.fillRect(65,-45,40,90);
+    const segments=[[0,74],[92,172]];
+    if(extended) segments.push([190,287],[303,358]);
+    for(const [left,right] of segments) {
+      const face=new Path2D();
+      face.roundRect(left,-39,right-left,74,left ? 10 : [36,10,10,33]);
+      g.fillStyle=shell;
+      g.fill(face);
+      g.lineWidth=3;
+      g.strokeStyle='#0c1018';
+      g.stroke(face);
+      g.lineWidth=1.6;
+      g.strokeStyle='#e0efffb3';
+      g.beginPath();
+      g.moveTo(left+10,-30);
+      g.quadraticCurveTo(left+15,-37,right-8,-34);
+      g.stroke();
+      if(left>172) continue;
+      g.fillStyle='#080e18';
+      g.beginPath();
+      g.roundRect(left+18,-11,38,10,5);
+      g.fill();
+      g.fillStyle='#75e2ff';
+      g.shadowColor='#04a9ff';
+      g.shadowBlur=4;
+      g.beginPath();
+      g.roundRect(left+23,-9,27,4,2);
+      g.fill();
+      g.shadowBlur=0;
+    }
+    if(extended) {
+      // The lowest digit sits in the shadow of the human ring finger.
+      const shade=g.createLinearGradient(0,0,302,0);
+      shade.addColorStop(0,'#04071040');
+      shade.addColorStop(1,'#02040adc');
+      g.fillStyle=shade;
+      g.fillRect(-40,-70,440,150);
+    }
+    g.restore();
+    g.strokeStyle='#080b10cc';
+    g.lineWidth=2;
+    g.stroke(mask);
+  }
+  plate('M222 121 Q178 57 214 36 Q230 27 244 44 Q278 73 319 92 L313 109 Q298 84 282 94 Q251 115 222 121Z',
+    198,52,.5,127,73);
+  plate('M227 169 Q189 178 128 202 Q72 221 86 263 Q90 292 147 278 Q198 257 247 246 Q229 219 227 169Z',
+    82,257,-.32,164,82);
+  plate('M236 328 Q195 333 102 354 Q55 364 67 411 Q75 439 121 429 Q179 417 251 410 Q239 388 236 328Z',
+    64,396,-.145,181,82);
+  plate('M97 485 Q72 487 74 526 Q77 561 123 554 Q224 551 285 551 Q361 538 429 496 Q358 500 274 496 Q181 485 97 485Z',
+    74,519,.025,177,72,true);
+  g.restore();
+}
+
 function shoulderTexture(metal,pieces) {
   const g=surface(metal.naturalWidth,metal.naturalHeight);
   g.clip(outline);
   g.drawImage(metal,0,0);
+  fingertipArmor(g);
   // The neck joint meets skin, not another metal panel.
   const edge=new Path2D(seam);
   g.lineWidth=7;

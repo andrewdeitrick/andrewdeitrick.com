@@ -1,13 +1,13 @@
 // Layered endoskeleton, built in the common (unmirrored) hand space.
 // Millimetres throughout, with t pointing from the elbow toward the keys.
-import {Vector3} from './vendor/three.module.min.js?v=33';
+import {Float32BufferAttribute,Vector3} from './vendor/three.module.min.js?v=33';
 
 const along=(a,b,t)=>a.clone().lerp(b,t);
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 const axis=(a,b)=>new Vector3().subVectors(b,a).normalize();
 const cross=(a,b)=>new Vector3().crossVectors(a,b).normalize();
 
-export function makeMechanics({hand,sweep,standard}) {
+export function makeMechanics({hand,sweep,standard,joints,bolts,sockets,diode}) {
   const graphite=standard(0x15181e,.32,.64);
   const titanium=standard(0x8b8f9b,.37,.81);
   const alloy=standard(0x505768,.34,.75);
@@ -102,7 +102,7 @@ export function makeMechanics({hand,sweep,standard}) {
   const couplings=many(5,()=>[surface(graphite,8,16),surface(nickel,8,16)]);
   const fingerShell=[[0,.14],[.045,.77],[.108,.93],[.48,.99],[.62,.86],
     [.805,1],[.887,.96],[.97,.74],[1,.1]];
-  function finger(i,bones,lat,radius) {
+  function metacarpal(i,bones,lat,radius) {
     const [a,b]=bones;
     if(i<4) {
       const k=i-1.5;
@@ -130,6 +130,64 @@ export function makeMechanics({hand,sweep,standard}) {
         return [along(a,b,t),w,w,lat,tone];
       }));
     });
+  }
+
+  // Three independent hinges on every digit, including the thumb. A
+  // graphite contact surface wraps under the last articulated metal shell.
+  const phalanx=standard(0x55637a,.38,.79);
+  const sleeve=standard(0x6b849f,.32,.76);
+  const cap=standard(0x98adbc,.31,.82);
+  phalanx.name=sleeve.name=cap.name='sleeve';
+  const elastomer=standard(0x202831,.68,.05);
+  elastomer.name='tactile';
+  const barrel=[[.08,.77],[.12,1.06],[.17,1.1],[.23,1.08],[.27,1.02],
+    [.65,1],[.74,.99],[.81,.91],[.85,.72]];
+  const shield=[[.18,.42,.33],[.24,.75,.58],[.28,.88,.68],[.325,.89,.69],
+    [.37,.853,.655],[.66,.828,.633],[.745,.785,.59],[.81,.70,.546],
+    [.875,.51,.405],[.91,.17,.15]];
+  // Match the same contact envelope used in the key solver, down to
+  // the elliptical sections at .70 and .84 along the distal phalanx.
+  const sole=[[0,.38],[.12,.7],[.24,.766],[.36,.828],[.51,.86,.96],
+    [.7,.84,.96],[.84,.745,.95],[.965,.55],[1.036,.31],[1.068,.012]];
+
+  function finger(i,r,pad) {
+    function profiled(mat,profile,coordinate=t=>t) {
+      const draw=surface(mat,profile.length,24);
+      const points=[];
+      for(const [t] of profile) for(let j=0;j<24;j++) {
+        const angle=j*Math.PI/12;
+        points.push(Math.cos(angle),coordinate(t),Math.sin(angle),i);
+      }
+      draw.geometry.setAttribute('joint',new Float32BufferAttribute(points,4));
+      return draw;
+    }
+    const core=surface(graphite,5,18);
+    const plates=[profiled(phalanx,barrel),profiled(sleeve,barrel)];
+    const tip=profiled(cap,shield,t=>t-.065);
+    const grip=profiled(elastomer,sole,t=>2+t);
+    return (bones,lat)=>{
+      const [a,b,c,d]=bones;
+      pad.copy(d).lerp(c,.2);
+      metacarpal(i,bones,lat,r);
+      core([[a,r,r,lat],[b,r*.9,r*.9,lat],[along(b,c,.32),r*.87,r*.87,lat],
+        [along(b,c,.72),r*.83,r*.83,lat],[c,r*.67,r*.67,lat]]);
+      for(let j=0;j<3;j++) {
+        const start=bones[j],end=bones[j+1],size=r*(1-j*.09);
+        const tangent=axis(start,end);
+        const spindle=cross(tangent,cross(lat,tangent));
+        joints.add(start,spindle,size*.96,2*size);
+        bolts.add(start,spindle,size*.66,2.12*size);
+        sockets.add(start,spindle,size*.44,2.15*size);
+        diode.add(start,spindle,size*.17,2.18*size);
+        if(j<2) plates[j](barrel.map(([t,s])=>
+          [along(start,end,t*(j?.94:1)),size*s,size*s,lat]));
+      }
+      // Offset the shield toward the back of the digit, leaving a
+      // dark rim below the rolled titanium edge to land on the keys.
+      const up=cross(lat,axis(c,d));
+      tip(shield.map(([t,w,h])=>[along(c,d,t).addScaledVector(up,.266*r),w*r,h*r,lat]));
+      grip(sole.map(([t,w,h=1])=>[along(c,d,t),w*r,w*r*h,lat]));
+    };
   }
   return {arm,finger};
 }

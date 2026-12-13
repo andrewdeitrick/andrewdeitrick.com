@@ -150,7 +150,7 @@ function configure() {
   setInteractive(false);
   if(time===endTime) display.querySelector('#replay').hidden=false;
   if(!loading) {
-    loading=import('./desk.js?v=34').then(({makeDesk})=>{
+    loading=import('./desk.js?v=36').then(({makeDesk})=>{
       desk=makeDesk(canvas,gl);
       resized();
     }).catch(fallback);

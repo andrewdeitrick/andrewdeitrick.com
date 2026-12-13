@@ -1,6 +1,6 @@
 import {lidTop} from './sequence.js?v=33';
 import {assembly} from './assembly.js?v=33';
-import {shoulderAssembly} from './shoulder.js?v=33';
+import {shoulderAssembly} from './shoulder.js?v=36';
 import {clamp,smooth} from './scales.js?v=33';
 
 const $ = sel => document.querySelector(sel);
