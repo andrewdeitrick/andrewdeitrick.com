@@ -1,41 +1,23 @@
 title: Andrew Deitrick
-description: >-
-  Software engineer with 15+ years of experience building payment systems,
-  operational software, and production-ready AI workflows.
+description: Andrew Deitrick builds software and AI tools.
 url: "https://andrewdeitrick.com"
 baseurl: ""
-author:
-  name: Andrew Deitrick
-
 port: 3333
-permalink: /blog/:year/:month/:day/:title/
 
 plugins:
-  - jekyll-seo-tag
   - jekyll-sitemap
-  - jekyll-feed
 
-defaults:
-  - scope:
-      path: ""
-    values:
-      layout: default
-      image: /assets/og-resume.png
-  - scope:
-      path: ""
-      type: posts
-    values:
-      layout: post
-
+# Keep source portraits and illustrations in Git, outside the public site.
 exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
   - _archive
-  - _posts
-  - blog
+  - andrew.png
+  - andrew-black.png
+  - andrew-blue.png
+  - andrew-white.png
+  - assets
   - conductor-playground
   - docs
-  - left
   - poignant-guide
-  - right

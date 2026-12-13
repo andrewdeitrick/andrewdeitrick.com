@@ -1,0 +1,72 @@
+/* Contact is independent of the portrait and the simulated desktop. */
+html:has(#contact[open]) { overflow:hidden }
+#contact {
+  box-sizing:border-box; width:min(32rem, 100% - 1.5rem); padding:0;
+  margin:auto; max-width:none; max-height:calc(100dvh - 1.5rem);
+  border:1px solid #8acbff42; border-radius:1.4rem;
+  background:linear-gradient(135deg,#172535,#0d141f 44%,#0b1019);
+  color:#f5f9ff; font:1rem/1.5 "DM Sans",system-ui,sans-serif;
+  box-shadow:0 28px 90px #000b, inset 0 1px #e8f5ff10;
+  overscroll-behavior:contain;
+}
+#contact::backdrop {
+  background:#020408b8;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+/* A regular HTML POST still works when JavaScript is off. */
+#contact:target:not(.enhanced) {
+  display:block; position:fixed; inset:0; z-index:20;
+  box-shadow:0 0 0 100vmax #020408e6;
+}
+#contact .composer { padding:clamp(1.1rem,5vw,2rem) }
+#contact .composer-title {
+  display:flex; align-items:center; gap:.8rem; margin-bottom:1.35rem; color:#68deff;
+}
+#contact h2 {
+  font:600 clamp(1.3rem,5.7vw,1.6rem)/1.2 "DM Sans",system-ui,sans-serif;
+  letter-spacing:-.04em; color:#f5f9ff; margin:0;
+}
+#contact svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+#contact .dismiss {
+  color:#bdcada; margin:-.5rem -.55rem -.5rem auto; flex:none;
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+}
+#contact .dismiss:hover { background:#ffffff0e; color:white }
+#contact form:not([hidden]) { display:grid; grid-template-columns:1fr 1.35fr; gap:1.15rem 1rem }
+#contact .wide { grid-column:1 / -1 }
+#contact label { font-size:.9rem; color:#d4e1ef; font-weight:500; min-width:0 }
+#contact input, #contact textarea {
+  box-sizing:border-box; width:100%; color:white; background:#040911a6;
+  border:1px solid #a1beda47; border-radius:.65rem; padding:.72rem .85rem;
+  margin:.38rem 0 0; font:400 1rem/1.4 "DM Sans",system-ui,sans-serif;
+}
+#contact textarea { resize:vertical; min-height:5rem; display:block }
+#contact textarea::placeholder { color:#94a5b9 }
+#contact :is(input,textarea):focus {
+  outline:none; border-color:#68deff; box-shadow:0 0 0 3px #68deff1c;
+}
+#contact :is(a,button):focus-visible { outline:2px solid #68deff; outline-offset:2px }
+#contact button {
+  display:flex; align-items:center; justify-content:center; gap:.65rem; width:100%;
+  cursor:pointer; color:#021420; background:#68deff; border:0; border-radius:.75rem;
+  font:650 1rem/1.5 "DM Sans",system-ui,sans-serif; padding:.8rem 1rem; margin-top:.25rem;
+}
+#contact button:hover { background:#92e7ff }
+#contact button:disabled { cursor:progress; opacity:.72 }
+#contact [role=alert] { color:#ffbba7; margin:0; font-size:.92rem }
+#contact [role=alert]:empty { display:none }
+#contact .receipt p { margin:0 0 1.5rem }
+@media (max-width:30rem) {
+  #contact form:not([hidden]) { grid-template-columns:1fr; gap:.85rem }
+  #contact textarea { height:clamp(5rem,17dvh,9rem) }
+}
+@media (max-height:31rem) {
+  #contact .composer { padding:.95rem 1.25rem }
+  #contact form:not([hidden]) { gap:.6rem 1rem }
+  #contact .composer-title { margin-bottom:.55rem }
+  #contact textarea { height:5rem }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #contact[open] { animation:compose-in .18s ease-out }
+  @keyframes compose-in { from { opacity:0; transform:translateY(8px) } }
+}

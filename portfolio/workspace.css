@@ -168,7 +168,6 @@
   border-radius:.43rem; font-size:.83rem; white-space:nowrap; visibility:hidden;
 }
 .shell-tools :is(a,button):is(:focus-visible,:hover):not(.launching)::before { visibility:visible }
-#contact:target ~ .turn-frame .shell-tools:not(:hover) .message::before { visibility:visible }
 .shell-tools :is(a,button):is(:focus-visible,:hover) :is(svg,img) { transform:translateY(-5%) scale(1.1) }
 .desktop:has(.console:not([hidden])) #restore::after {
   content:""; position:absolute; width:4px; height:4px; left:50%; bottom:-.32em;

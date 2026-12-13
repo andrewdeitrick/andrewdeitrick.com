@@ -168,11 +168,6 @@ app.addEventListener('click',async event=>{
   }
 });
 
-window.addEventListener('hashchange',()=>{
-  if(location.hash==='#contact') {
-    pane.classList.remove('zoomed');
-  }
-});
 app.addEventListener('keydown',e=>{
   if(e.key!=='Escape') return;
   if(!menu.hidden) hideMenu();
@@ -248,17 +243,7 @@ function run(raw) {
       setPath('~/projects');break;
     case 'pwd': write('/Users/andrew'+path.slice(1));break;
     case 'whoami': write('Andrew Deitrick · I build AI tools and code experiments.');break;
-    case 'contact': {
-      const contact=write('');
-      for(const target of ['.message','.x-app']) {
-        const original=get('.shell-tools '+target);
-        const link=document.createElement('a');
-        link.href=original.href;
-        link.textContent=original.ariaLabel;
-        contact.append(link,'  ');
-      }
-      break;
-    }
+    case 'contact': get('.shell-tools .message').click();break;
     case guideCommand: case guide.hostname: case 'open guide': case 'guide':
     case 'open projects/'+guide.hostname: case 'open ~/projects/'+guide.hostname:
       (pane.classList.contains('zoomed') ? guide : dockGuide).click();
