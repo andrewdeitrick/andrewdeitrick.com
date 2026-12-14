@@ -36,7 +36,7 @@ let arrival;
 let inView=false;
 function arrivalNotice() {
   clearTimeout(arrival);
-  if (!inView || station.inert) return;
+  if (!inView || station.hasAttribute('inert')) return;
   arrival = setTimeout(() => {
     stopWatching();
     notice.hidden = false;
@@ -74,6 +74,25 @@ function setPath(next) {
 function follow() {
   shell.scrollTop=shell.scrollHeight;
 }
+
+// iOS can resize just the visual viewport when its keyboard slides in.
+// Fit the glass above it without changing the page's scroll distance.
+const viewport=window.visualViewport;
+const passage=station.closest('.passage');
+function fitKeyboard() {
+  const typing=passage.classList.contains('mobile') && document.activeElement===input && viewport.scale===1;
+  passage.style.setProperty('--visible-height',typing ? viewport.height+'px' : '');
+  passage.style.setProperty('--keyboard-top',typing ? viewport.offsetTop+'px' : '');
+}
+if(viewport) {
+  viewport.addEventListener('resize',fitKeyboard);
+  viewport.addEventListener('scroll',fitKeyboard);
+  input.addEventListener('focus',fitKeyboard);
+  input.addEventListener('blur',fitKeyboard);
+}
+new ResizeObserver(()=>{
+  if(complete && passage.classList.contains('mobile')) follow();
+}).observe(shell);
 
 export function resetIntro() {
   rendered=-1;
@@ -146,7 +165,9 @@ app.addEventListener('click',async event=>{
   dismissNotice();
   const duck=link.querySelector('.duck') || dockGuide.querySelector('.duck');
   if(reduced.matches || !duck.animate || !duck.getClientRects().length) return;
-  event.preventDefault();
+  // On phones keep navigation inside the tap so Safari can open the tab.
+  const nativeTap=passage.classList.contains('mobile');
+  if(!nativeTap) event.preventDefault();
   launching=true;
   const origin=duck.closest('a');
   origin.classList.add('launching');
@@ -161,7 +182,7 @@ app.addEventListener('click',async event=>{
       {offset:1,transform:'none'}
     ],660).finished;
     // Retain target and rel without triggering this delegated handler again.
-    link.cloneNode(false).click();
+    if(!nativeTap) link.cloneNode(false).click();
   } finally {
     origin.classList.remove('launching');
     launching=false;
@@ -373,6 +394,6 @@ app.addEventListener('focusout',e=>{
   if(activeMenu && !menu.contains(e.relatedTarget) && !activeMenu.contains(e.relatedTarget)) hideMenu();
 });
 station.addEventListener('availabilitychange',()=>{
-  if(station.inert) hideMenu();
+  if(station.hasAttribute('inert')) hideMenu();
   else pane.hidden=false;
 });

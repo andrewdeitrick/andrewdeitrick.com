@@ -1,5 +1,5 @@
 import {shot,lidTop,focalLength} from './sequence.js?v=33';
-import {renderIntro,resetIntro} from './workspace.js?v=35';
+import {renderIntro,resetIntro} from './workspace.js?v=37';
 import {endTime} from './commands.js?v=33';
 
 const passage=document.querySelector('.passage');
@@ -10,15 +10,17 @@ const rig=turn.querySelector('.rig');
 const display=turn.querySelector('.workstation');
 const canvas=turn.querySelector('#desk');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
+// Include phones held sideways. Keep the lid animation independent of WebGL.
+const mobile=matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 540px), (max-width: 1024px) and (pointer: coarse)');
 const clamp=x=>Math.min(1,Math.max(0,x));
-let desk,gl,failed=false,loading;
+let desk,gl,failed=false,loading,cinematic=false;
 let raf=0,dirty=true,lastDraw=-Infinity,lastTime=0,p=0;
 
 let time=0,settled=0,layout;
 
 function setInteractive(value) {
-  if(display.inert===!value) return;
-  display.inert=!value;
+  if(display.hasAttribute('inert')===!value) return;
+  display.toggleAttribute('inert',!value);
   display.dispatchEvent(new Event('availabilitychange'));
 }
 function schedule() {
@@ -64,12 +66,25 @@ function compose({lift,yaw,arc,pitch,approach,pan,hide,recenter,pullout,desk:rev
 }
 function update(now) {
   raf=0;
-  const refit=dirty;
+  // A scroll event can arrive before ResizeObserver during rotation.
+  const changed=layout && (layout.w!==frame.clientWidth || layout.h!==frame.clientHeight);
+  const refit=dirty || changed;
+  const keepSeat=changed && mobile.matches && !display.hasAttribute('inert') &&
+    (layout.w!==frame.clientWidth || frame.clientHeight>layout.h*1.2);
   if(refit) {
     if(!frame.clientHeight || !frame.clientWidth) return;
     layout=measure();
-    if(desk && !failed && !motion.matches) desk.resize(canvas.clientWidth,canvas.clientHeight,layout.w/layout.h);
+    if(desk && cinematic) {
+      try { desk.resize(canvas.clientWidth,canvas.clientHeight,layout.w/layout.h); }
+      catch(error) { fallback(error); return; }
+    }
     dirty=false;
+  }
+  // Rotation or closing the keyboard can grow the scroll range above a
+  // seated visitor. Keep the Terminal in view without trapping normal scroll.
+  if(keepSeat) {
+    const gap=turn.getBoundingClientRect().bottom-frame.offsetHeight;
+    if(gap>1) window.scrollTo({top:scrollY+gap,behavior:'instant'});
   }
   const bounds=turn.getBoundingClientRect();
   const progress=clamp(-bounds.top/(bounds.height-frame.offsetHeight));
@@ -90,7 +105,7 @@ function update(now) {
   const state=shot(p);
   if(refit || moving || !display.style.transform) compose(state);
   if(ease) schedule();
-  if(failed || motion.matches) return;
+  if(!cinematic) return;
   // Reset an untouched performance on a full return to the portrait.
   // A small adjustment or a visitor working in the terminal keeps state.
   if(p<.58 && time>0 && !display.querySelector('.used, #prompt:focus, #prompt:not(:placeholder-shown)')) {
@@ -120,7 +135,8 @@ function update(now) {
   const status=state.typing===1 ? (time===endTime?'resting':'typing') :
     state.reach>0?'entering':'hidden';
   if(canvas.dataset.hands!==status) canvas.dataset.hands=status;
-  desk.draw(state,time);
+  try { desk.draw(state,time); }
+  catch(error) { fallback(error); return; }
   lastDraw=now;
 }
 function resized() {
@@ -134,23 +150,26 @@ function fallback(error) {
   if(error instanceof Error) console.warn('3D view unavailable.',error);
 }
 function configure() {
-  if(!motion.matches && !failed && !gl) {
-    gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
-    failed=!gl;
+  passage.classList.toggle('mobile',mobile.matches);
+  cinematic=!mobile.matches && !motion.matches && !failed;
+  if(cinematic && !gl) {
+    try { gl=canvas.getContext('webgl2',{antialias:true,alpha:true}); }
+    catch(error) { fallback(error); return; }
+    if(!gl) { fallback(); return; }
   }
-  const enabled=!motion.matches && !failed;
-  passage.classList.toggle('cinematic',enabled);
-  if(!enabled) {
+  passage.classList.toggle('cinematic',cinematic);
+  if(!cinematic) {
+    canvas.dataset.hands='hidden';
     time=endTime;
     renderIntro(time);
     display.querySelector('#replay').hidden=true;
     resized();
     return;
   }
-  setInteractive(false);
   if(time===endTime) display.querySelector('#replay').hidden=false;
   if(!loading) {
     loading=import('./desk.js?v=36').then(({makeDesk})=>{
+      if(!cinematic) { loading=null; return; }
       desk=makeDesk(canvas,gl);
       resized();
     }).catch(fallback);
@@ -176,5 +195,6 @@ resize.observe(frame);
 resize.observe(turn);
 resize.observe(display);
 motion.addEventListener('change',configure);
+mobile.addEventListener('change',configure);
 configure();
 export const ready=true;

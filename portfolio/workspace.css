@@ -266,3 +266,20 @@
 @media(hover:hover) {
   #visit-notice:hover { animation-play-state:paused }
 }
+
+.mobile .console:not(.zoomed) {
+  inset:clamp(1.85rem,9%,3.8rem) 3.5% calc(min(9cqw,12.5cqh,3.2rem) + 1.35rem + 3%);
+}
+.mobile #prompt { font-size:max(16px,1em) }
+.mobile #shell-form button { padding:.42em .55em }
+.mobile .directory a { min-height:2.1em }
+.mobile #shell { -webkit-text-size-adjust:100%; text-size-adjust:100% }
+@container (max-height:23rem) {
+  .mobile .directory a { min-height:1.55em }
+  .mobile #shell-form button { padding:.2em .4em }
+}
+/* Leave room to type even with the landscape keyboard open. */
+@container (max-height:15rem) {
+  .mobile .console:has(#prompt:focus) { inset:1.5rem 0 0; z-index:2 }
+  .mobile .console:has(#prompt:focus) ~ .shell-tools { visibility:hidden }
+}

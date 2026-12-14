@@ -20,14 +20,14 @@
   <link rel="preload" href="/portfolio/assets/machine.webp?v=33" as="image">
   <link rel="preload" href="/portfolio/assets/sans.woff2?v=33" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/style.css?v=33">
-  <link rel="stylesheet" href="/portfolio/workspace.css?v=35">
-  <link rel="stylesheet" href="/portfolio/turn.css?v=35">
+  <link rel="stylesheet" href="/portfolio/workspace.css?v=37">
+  <link rel="stylesheet" href="/portfolio/turn.css?v=37">
   <link rel="stylesheet" href="/portfolio/contact.css?v=35">
   <script defer src="/portfolio/contact.js?v=35"></script>
   <script type="importmap">
     {"imports":{"/portfolio/vendor/three.core.min.js":"/portfolio/vendor/three.core.min.js?v=33"}}
   </script>
-  <link rel="modulepreload" href="/portfolio/turn.js?v=36">
+  <link rel="modulepreload" href="/portfolio/turn.js?v=37">
   <link rel="modulepreload" href="/portfolio/portrait.js?v=36">
   <style>
     /* Keep the project and contact links available even if a CDN returns empty files. */
@@ -50,12 +50,10 @@
     try {
       const styles = [...document.querySelectorAll('link[rel="stylesheet"][href^="/portfolio/"]')];
       if (styles.some(link => !link.sheet?.cssRules.length)) throw Error('Missing portfolio styles');
-      const modules = await Promise.all([
-        import('/portfolio/turn.js?v=36'),
-        import('/portfolio/portrait.js?v=36')
-      ]);
-      // An empty JS response is a valid module, but cannot signal readiness.
-      if (!modules.every(module => module.ready)) throw Error('Incomplete portfolio');
+      // The Terminal can run with the static photo while portrait assets load.
+      import('/portfolio/portrait.js?v=36').catch(error => console.warn('Using the static portrait.', error));
+      const turn = await import('/portfolio/turn.js?v=37');
+      if (!turn.ready) throw Error('Incomplete workspace');
       root.classList.remove('basic');
     } catch (error) {
       console.warn('Showing the static portfolio.', error);
@@ -107,7 +105,7 @@
         <div id="projects" tabindex="-1"></div>
         <div class="turn-frame">
           <div class="rig">
-          <section class="workstation" aria-label="Interactive projects">
+          <section class="workstation" aria-label="Interactive projects" inert>
             <div class="monitor">
               <div class="desktop">
                 <div class="menubar" aria-label="Desktop menu">
@@ -136,7 +134,7 @@
                       <button type="button" aria-label="Minimize window" id="minimize">−</button>
                       <button type="button" aria-label="Zoom window" id="zoom">+</button>
                     </div>
-                    <span class="window-title"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#folder"/></svg><span id="title-path">~</span><span class="process"> — -zsh</span><span class="geometry"> — 80×24</span></span>
+                    <span class="window-title"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#folder"/></svg><span id="title-path">~</span><span class="process"> — -zsh</span><span class="geometry"> — 80×24</span></span>
                     <button type="button" id="skip" aria-label="Skip typing">Skip</button>
                     <button type="button" id="replay" aria-label="Replay typing" hidden>Replay</button>
                   </div>
@@ -149,7 +147,7 @@
                         <div id="project-list" class="directory" hidden>
                           <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer"
                              aria-label="aipoignantguide.com — A(i) Poignant Guide to Vibe Coding (opens in a new tab)">
-                            <svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#duck"/></svg>
+                            <svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#duck"/></svg>
                             aipoignantguide.com
                             <svg class="glyph external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
                           </a>
@@ -178,15 +176,15 @@
                   </section>
                 </div>
                 <nav class="shell-tools" aria-label="Dock">
-                  <button type="button" id="show-files" class="finder" aria-label="Show projects" data-tip="Show projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#finder"/></svg></button>
-                  <a href="#top" class="browser" aria-label="Back to top" data-tip="Back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#browser"/></svg></a>
-                  <a href="#contact" aria-haspopup="dialog" class="message" aria-label="Send a message" data-tip="Send a message"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#mail"/></svg></a>
-                  <a href="https://x.com/dbmigrate" class="x-app" aria-label="Follow @dbmigrate on X" data-tip="Follow @dbmigrate on X"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#social"/></svg></a>
-                  <button type="button" id="restore" class="terminal" aria-label="Terminal" data-tip="Terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#terminal"/></svg></button>
-                  <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Open A(i) Poignant Guide in a new tab" data-tip="A(i) Poignant Guide"><svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#duck"/></svg></a>
+                  <button type="button" id="show-files" class="finder" aria-label="Show projects" data-tip="Show projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#finder"/></svg></button>
+                  <a href="#top" class="browser" aria-label="Back to top" data-tip="Back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#browser"/></svg></a>
+                  <a href="#contact" aria-haspopup="dialog" class="message" aria-label="Send a message" data-tip="Send a message"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#mail"/></svg></a>
+                  <a href="https://x.com/dbmigrate" class="x-app" aria-label="Follow @dbmigrate on X" data-tip="Follow @dbmigrate on X"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#social"/></svg></a>
+                  <button type="button" id="restore" class="terminal" aria-label="Terminal" data-tip="Terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#terminal"/></svg></button>
+                  <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Open A(i) Poignant Guide in a new tab" data-tip="A(i) Poignant Guide"><svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#duck"/></svg></a>
                   <a class="story" href="https://apps.apple.com/app/a-story-or-two/id6793670965" target="_blank" rel="noopener noreferrer" aria-label="Open A Story or Two on the App Store in a new tab" data-tip="A Story or Two"><img src="/portfolio/assets/a-story-or-two.png" width="56" height="56" alt=""></a>
-                  <button type="button" id="projects-folder" class="folder" aria-label="Projects folder" data-tip="Projects folder"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#folder"/></svg></button>
-                  <button type="button" id="trash" class="trash" aria-label="Clear terminal" data-tip="Clear terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=33#trash"/></svg></button>
+                  <button type="button" id="projects-folder" class="folder" aria-label="Projects folder" data-tip="Projects folder"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#folder"/></svg></button>
+                  <button type="button" id="trash" class="trash" aria-label="Clear terminal" data-tip="Clear terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#trash"/></svg></button>
                 </nav>
                 <div role="status" aria-atomic="true">
                   <div id="visit-notice" hidden>
