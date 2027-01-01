@@ -8,11 +8,12 @@
   font-family:"Young Serif"; font-display:swap;
   src:url(assets/tale.woff2?v=39) format("woff2");
 }
-.scene { position:relative; overflow-x:clip; --voice:cursive; --voice-weight:650; --edge:clamp(1.7rem,4.6svh,2.9rem) }
+.scene { position:relative; --voice:cursive; --voice-weight:650; --edge:clamp(1.7rem,4.6svh,2.9rem) }
 .scene:focus { outline:none }
-/* The stage travels on a rail as tall as the scene and leaves with it. */
+/* The stage travels on a rail as tall as the scene and leaves with it.
+   Only the stage clips: Safari would also cut the torn edges off a scene. */
 .rail { position:absolute; inset:0; pointer-events:none }
-.stage { position:sticky; top:0; height:100svh; overflow:clip }
+.stage { position:sticky; top:0; height:100svh; overflow:hidden; overflow:clip }
 /* Fetch lettering only once a visitor is close. */
 .pip:is(.near,.still) { --voice:"Caveat",cursive }
 .story-scene:is(.near,.still) { --voice:"Young Serif",Georgia,serif; --voice-weight:400 }
@@ -175,10 +176,10 @@
 }
 /* Torn from the same pad as the page Pip hides behind. */
 .story-scene::before, .story-scene::after {
-  content:""; position:absolute; inset:auto 0 calc(100% - 1px); height:clamp(1.6rem,3vw,2.9rem);
+  content:""; position:absolute; inset:auto 0 calc(100% - 3px); height:clamp(1.6rem,3vw,2.9rem);
   background:url(assets/torn.svg?v=39) center/100% 100%; pointer-events:none;
 }
-.story-scene::after { inset:calc(100% - 1px) 0 auto; transform:scale(-1) }
+.story-scene::after { inset:calc(100% - 3px) 0 auto; transform:scaleY(-1) }
 .tale { position:absolute; inset:0; width:100%; height:100% }
 .tale :is(.mark,.ink-fill) { fill:var(--ink) }
 .tale .mark { stroke:var(--ink); stroke-width:1 }
@@ -190,7 +191,7 @@
 .tale .ground { stroke:var(--ink); stroke-width:2.5; opacity:.32 }
 #thread { stroke:var(--rust); stroke-width:5.5 }
 .star { fill:var(--rust); opacity:0 }
-#tile { fill:#fffdf7; stroke:#1f2d241f; stroke-width:2; filter:drop-shadow(0 22px 26px #1f2d2433); opacity:0 }
+#tile { fill:#fffdf7; stroke:#1f2d241f; stroke-width:2; opacity:0 }
 .story-scene .quip { color:var(--ink); font-size:clamp(2.5rem,min(5.1vw,9.4svh),7rem); line-height:1.02; letter-spacing:-.035em }
 .story-scene .beat-copy > p:not(.quip) { color:#4b5a50 }
 .story-scene .go { color:var(--ink); border-color:var(--rust) }

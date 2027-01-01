@@ -58,7 +58,7 @@ makeScene(scene,{
     const a=length*kept, b=length*told;
     thread.setAttribute('stroke-dasharray',`${Math.max(0,b-a).toFixed(1)} ${(length+10).toFixed(1)}`);
     thread.setAttribute('stroke-dashoffset',(-a).toFixed(1));
-    thread.style.visibility=b-a>1 ? 'visible' : 'hidden';
+    thread.style.visibility=b-a>14 ? 'visible' : 'hidden';
     stars.forEach((star,n)=>{ star.style.opacity=ramp(told,.84+.03*n,.9+.03*n)*(1-ramp(kept,.72,.9)); });
     const talking=told>0 && told<1;
     mouth.setAttribute('ry',(talking ? 5+9*Math.abs(Math.sin(b/21)) : 4).toFixed(1));

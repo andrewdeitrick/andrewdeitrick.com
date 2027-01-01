@@ -263,9 +263,10 @@
     <section class="scene story-scene" id="story" tabindex="-1" aria-label="A Story or Two">
       <div class="rail"><div class="stage">
         <svg class="tale" aria-hidden="true">
+          <filter id="lift" x="-15%" y="-10%" width="130%" height="135%"><feDropShadow dx="0" dy="22" stdDeviation="13" flood-color="#1f2d24" flood-opacity=".2"/></filter>
           <g id="camera">
             <path class="line ground" d="M-1400 1H3600"/>
-            <rect id="tile" x="-350" y="-350" width="700" height="700" rx="158"/>
+            <rect id="tile" filter="url(#lift)" x="-350" y="-350" width="700" height="700" rx="158"/>
             <g transform="translate(0 -600)">
               <path id="thread" class="line" d="M402 412q8-16 16 0t16 0q8-34 16 0t16 0q8-20 16 0t16 0C525 412 520 600 552 600L612 600V556C612 536 638 536 638 556V600H572V508H550L628 440L656 464V432H674V480L706 508H684V600C712 600 730 600 752 598L772 598L776 545C742 548 736 506 766 500C762 456 822 452 826 492C862 494 858 548 818 546C806 547 794 544 786 540L784 598C806 600 830 600 846 600H868L850 568H922V452C896 500 878 530 862 554H922V452L978 554H922V568H1000L980 600H868q14 12 28 0t28 0t28 0t28 0t28 0t28 0C1075 600 1072 500 1084 470C1050 420 1080 350 1140 350C1108 378 1112 440 1158 452C1132 472 1100 474 1084 470C1100 520 1120 490 1150 488q7-14 14 0t14 0q7-28 14 0t14 0q7-12 14 0t14 0"/>
               <path class="star" d="M1196 391Q1198.3 401.7 1209 404Q1198.3 406.3 1196 417Q1193.7 406.3 1183 404Q1193.7 401.7 1196 391Z"/><path class="star" d="M1036 421Q1037.6 428.4 1045 430Q1037.6 431.6 1036 439Q1034.4 431.6 1027 430Q1034.4 428.4 1036 421Z"/><path class="star" d="M1212 343Q1213.3 348.7 1219 350Q1213.3 351.3 1212 357Q1210.7 351.3 1205 350Q1210.7 348.7 1212 343Z"/>
