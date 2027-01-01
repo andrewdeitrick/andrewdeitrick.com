@@ -129,7 +129,7 @@
 @keyframes breathe { from { scale:1 } to { scale:1.008 1.017 } }
 
 /* One column: lines above, Pip below. He runs off one side and back on. */
-@media (max-width:47rem), (max-aspect-ratio:1/1) {
+@media (max-aspect-ratio:1/1) {
   .pip { --u:min(.086vw,.05svh); --ground:6svh }
   .beat.beat .beat-copy {
     width:auto; max-width:40rem; margin-inline:var(--gutter); justify-content:flex-start;
@@ -154,11 +154,21 @@
   }
 }
 @media (max-height:32rem) and (min-aspect-ratio:1/1) {
+  .beat-copy { width:44vw }
+  .pip[data-act=farewell] .beat:last-child .beat-copy { width:54vw }
+  .quip { font-size:clamp(1.9rem,min(6.1vw,11svh),3.5rem) }
+  .beat-copy > p:not(.quip,.aside) { line-height:1.38 }
   .beat :is(h3,h2:not(.quip)) { margin-top:.8rem }
   .aside { margin-top:.6rem; font-size:1.35rem }
   .pip[data-act=farewell] .beat:last-child .aside { display:none }
-  .links { margin-top:.7rem }
+  .links { margin-top:.7rem; gap:.2rem .8rem }
   .beat h2 + p:not(.aside) { margin-top:.8rem !important }
+}
+@media (max-height:32rem) and (min-aspect-ratio:1/1) and (max-width:40rem) {
+  .beat .quip { font-size:1.95rem }
+  .beat-copy > p:not(.quip,.aside), .links { font-size:.9rem }
+  .links .outline { padding-inline:.95em }
+  .links a[href="#top"] { display:none }
 }
 @media (max-width:24rem) {
   .pip { --u:min(.086vw,.042svh) }
@@ -212,7 +222,7 @@
 @keyframes eager { from { transform:rotate(-2.4deg) scale(1.03,.97) } to { transform:rotate(2.8deg) scale(.98,1.03) } }
 @keyframes breathe-in { from { transform:none } to { transform:scale(1.008,1.016) } }
 @keyframes blink-slow { 0%,95%,100% { transform:none } 97.5% { transform:scaleY(.08) } }
-@media (max-width:47rem), (max-aspect-ratio:1/1) {
+@media (max-aspect-ratio:1/1) {
   .story-scene .quip { font-size:clamp(2rem,min(10.2vw,7.4svh),5.4rem) }
   .beat.beat.center .beat-copy { padding-top:11svh; max-width:none }
   .beat.center .beat-copy > p:not(.quip) { margin-top:.8rem }

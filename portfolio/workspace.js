@@ -116,13 +116,14 @@ export function renderIntro(seconds) {
   replay.hidden=!answered || !station.closest('.cinematic');
   if(answered) {
     complete=true;
-    if(document.activeElement===skip) input.focus({preventScroll:true});
+    if(document.activeElement===skip) shell.focus({preventScroll:true});
     follow();
   }
 }
+// Focusing the prompt here would open the keyboard on a touch screen.
 skip.onclick=()=>{
   dispatch('skipintro');
-  input.focus({preventScroll:true});
+  shell.focus({preventScroll:true});
 };
 replay.onclick=()=>{
   dismissNotice();

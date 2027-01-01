@@ -5,7 +5,7 @@ export const clamp=x=>Math.min(1,Math.max(0,x));
 export const ramp=(p,a,b)=>{ const t=clamp((p-a)/(b-a)); return t*t*(3-2*t); };
 export const mix=(a,b,t)=>a+(b-a)*t;
 export const motion=matchMedia('(prefers-reduced-motion: reduce)');
-export const narrow=matchMedia('(max-width:47rem), (max-aspect-ratio:1/1)');
+export const narrow=matchMedia('(max-aspect-ratio:1/1)');
 
 // measure() returns anything the scene needs to know about its size.
 // compose(u,layout) draws it: 1.5 is halfway between lines one and two.
@@ -73,15 +73,16 @@ export function makeScene(scene,{measure,compose,stops,leave}) {
   }
 
   // Fetch lettering and artwork only once a visitor is close.
-  const approach=new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting) return;
+  const approach=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting)) return;
     approach.disconnect();
     scene.classList.add('near');
     for(const img of scene.querySelectorAll('img[data-src]')) img.src=img.dataset.src;
   },{rootMargin:'160%'});
   approach.observe(scene);
-  new IntersectionObserver(([entry])=>{
-    near=entry.isIntersecting;
+  new IntersectionObserver(entries=>{
+    // A busy page can report leaving and returning together. Trust the last.
+    near=entries.at(-1).isIntersecting;
     // Idle movement only runs while someone can see it.
     scene.classList.toggle('onstage',near);
     if(near) {
