@@ -1,6 +1,6 @@
 import {shot,lidTop,focalLength} from './sequence.js?v=33';
-import {renderIntro,resetIntro} from './workspace.js?v=37';
-import {endTime} from './commands.js?v=33';
+import {renderIntro,resetIntro} from './workspace.js?v=39';
+import {endTime} from './commands.js?v=39';
 
 const passage=document.querySelector('.passage');
 const portrait=passage.querySelector('.journey');
@@ -168,7 +168,7 @@ function configure() {
   }
   if(time===endTime) display.querySelector('#replay').hidden=false;
   if(!loading) {
-    loading=import('./desk.js?v=36').then(({makeDesk})=>{
+    loading=import('./desk.js?v=39').then(({makeDesk})=>{
       if(!cinematic) { loading=null; return; }
       desk=makeDesk(canvas,gl);
       resized();

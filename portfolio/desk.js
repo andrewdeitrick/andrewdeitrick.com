@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.min.js?v=33';
-import {makeHands} from './hands.js?v=36';
+import {makeHands} from './hands.js?v=39';
 import {focalLength} from './sequence.js?v=33';
 import {finish} from './finish.js?v=36';
-import {makeKeyboard,deck} from './keyboard.js?v=34';
+import {makeKeyboard,deck} from './keyboard.js?v=39';
 
 // Long studio strip lights reflected in the articulated steel. Bake once,
 // so the aluminum case and every joint share the same reflections.

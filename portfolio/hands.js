@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js?v=33';
-import {keystroke,handTravel} from './keyboard.js?v=34';
+import {keystroke,handTravel} from './keyboard.js?v=39';
 import {makeMechanics} from './mechanics.js?v=36';
 
 const v=(...coords)=>new T.Vector3(...coords);

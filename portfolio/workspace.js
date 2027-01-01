@@ -1,4 +1,4 @@
-import {keystrokes,listAt} from './commands.js?v=33';
+import {question,keystrokes,answerAt} from './commands.js?v=39';
 
 const app=document.querySelector('.desktop');
 const get=selector=>app.querySelector(selector);
@@ -10,15 +10,9 @@ const input=get('#prompt');
 const form=get('#shell-form');
 const log=get('#history');
 const intro=get('#intro');
-const card=get('#project-list');
-const guide=card.querySelector('.guide');
-const guideCommand='open '+guide.hostname;
-const story=card.querySelector('.story');
-const storyCommand='open story';
-const cd=get('#cmd-cd');
-const ls=get('#cmd-ls');
-const firstLine=cd.parentElement;
-const secondLine=ls.parentElement;
+const answer=get('#whoami');
+const typed=get('#cmd-whoami');
+const line=typed.parentElement;
 const replay=get('#replay');
 const skip=get('#skip');
 // Simulate a local Terminal session. All displayed times are browser-local.
@@ -62,15 +56,9 @@ get('#visit-notice button').onclick = dismissNotice;
 notice.addEventListener('animationend',dismissNotice);
 
 const commands=[];
-let cursor=0, draft='', path='~', rendered=-1, complete=false;
+let cursor=0, draft='', rendered=-1, complete=false;
 const dispatch=type=>station.dispatchEvent(new Event(type));
 
-function setPath(next) {
-  path=next;
-  get('#title-path').textContent=next;
-  get('#shell-form .dir').textContent=next;
-  get('#suggestion').textContent=path==='~'?'cd projects':'open guide';
-}
 function follow() {
   shell.scrollTop=shell.scrollHeight;
 }
@@ -104,7 +92,6 @@ export function resetIntro() {
   terminal.classList.remove('used');
   log.replaceChildren();
   shell.scrollTop=0;
-  setPath('~');
   renderIntro(0);
 }
 
@@ -112,43 +99,43 @@ export function resetIntro() {
 // Only update the DOM when the visible command changes.
 export function renderIntro(seconds) {
   if(complete) return;
-  let count=0,first='',second='',enters=0;
+  let count=0,text='';
   for(const {key,at} of keystrokes) {
     if(seconds<at) break;
     count++;
-    if(key==='Enter') enters++;
-    else if(enters===0) first+=key;
-    else second+=key;
+    if(key!=='Enter') text+=key;
   }
-  const listed=seconds>=listAt;
-  if(count===rendered && !listed) return;
+  const answered=seconds>=answerAt;
+  if(count===rendered && !answered) return;
   rendered=count;
-  const command=document.createElement('b');
-  command.textContent=first.slice(0,2);
-  cd.replaceChildren(command,first.slice(2));
-  ls.textContent=second;
-  firstLine.classList.toggle('active',enters===0);
-  secondLine.hidden=enters===0;
-  secondLine.classList.toggle('active',enters===1);
-  if(enters && path==='~') setPath('~/projects');
-  form.hidden=card.hidden=!listed;
-  skip.hidden=listed;
-  replay.hidden=!listed || !station.closest('.cinematic');
-  if(listed) {
+  typed.textContent=text;
+  typed.classList.toggle('known',text===question);
+  line.classList.toggle('active',count<keystrokes.length);
+  form.hidden=answer.hidden=!answered;
+  skip.hidden=answered;
+  replay.hidden=!answered || !station.closest('.cinematic');
+  if(answered) {
     complete=true;
-    if(document.activeElement===skip) guide.focus({preventScroll:true});
+    if(document.activeElement===skip) input.focus({preventScroll:true});
     follow();
   }
 }
 skip.onclick=()=>{
   dispatch('skipintro');
-  guide.focus({preventScroll:true});
+  input.focus({preventScroll:true});
 };
 replay.onclick=()=>{
   dismissNotice();
   dispatch('replayintro');
   skip.focus({preventScroll:true});
 };
+
+// The work lives further down the page. Move focus along with the view.
+function visit(id) {
+  const scene=document.getElementById(id);
+  scene.focus({preventScroll:true});
+  scene.scrollIntoView();
+}
 
 // Keep real links for keyboard navigation, modifier clicks and reduced
 // motion. A normal launch takes two hops, with a shorter second arc.
@@ -163,11 +150,9 @@ app.addEventListener('click',async event=>{
     return;
   }
   dismissNotice();
-  const duck=link.querySelector('.duck') || dockGuide.querySelector('.duck');
+  const duck=link.querySelector('.duck');
   if(reduced.matches || !duck.animate || !duck.getClientRects().length) return;
-  // On phones keep navigation inside the tap so Safari can open the tab.
-  const nativeTap=passage.classList.contains('mobile');
-  if(!nativeTap) event.preventDefault();
+  event.preventDefault();
   launching=true;
   const origin=duck.closest('a');
   origin.classList.add('launching');
@@ -181,8 +166,7 @@ app.addEventListener('click',async event=>{
       {offset:.89,transform:'scale(1.07,.93)',easing:'ease-out'},
       {offset:1,transform:'none'}
     ],660).finished;
-    // Retain target and rel without triggering this delegated handler again.
-    if(!nativeTap) link.cloneNode(false).click();
+    visit('projects');
   } finally {
     origin.classList.remove('launching');
     launching=false;
@@ -213,32 +197,28 @@ function action(label,command) {
   button.onclick=()=>run(command);
   return button;
 }
+function whoami() {
+  const copy=answer.cloneNode(true);
+  copy.removeAttribute('id');
+  log.append(copy);
+}
 function list() {
-  if(path==='~') {
-    write('').append(action('projects/','cd projects'));
-    return;
-  }
-  const item=card.cloneNode(true);
-  item.removeAttribute('id');
-  log.append(item);
+  const line=write('','output files');
+  line.append(action('guide','guide'),action('story','story'),action('contact','contact'));
 }
 function showHelp() {
   const help=write('','output help');
-  for(const [name,description,project] of [
-    ['ls','List this directory'],
-    [path==='~'?'cd projects':'cd ..',path==='~'?'Enter projects':'Go up one level'],
-    [guideCommand,'Read the vibe coding guide',guide],
-    [storyCommand,'A Story or Two on the App Store',story],
-    ['pwd','Show the current path'],
-    ['whoami','About Andrew'],
+  for(const [name,description] of [
+    ['whoami','The short answer'],
+    ['work','See what Andrew makes'],
+    ['guide','A(i) Poignant Guide to Vibe Coding'],
+    ['story','A Story or Two'],
     ['contact','Get in touch'],
     ['clear','Clear the terminal']
   ]) {
     const text=document.createElement('span');
     text.textContent=description;
-    const link=project ? project.cloneNode(false) : action(name,name);
-    link.textContent=name;
-    help.append(link,text);
+    help.append(action(name,name),text);
   }
 }
 function run(raw) {
@@ -252,28 +232,22 @@ function run(raw) {
   const line=write('','command');
   const dir=document.createElement('span');
   dir.className='dir';
-  dir.textContent=path;
+  dir.textContent='~';
   line.append(dir,document.createTextNode(cmd));
   const key=cmd.replace(/\s+/g,' ').replace(/\/$/,'').toLowerCase();
   switch(key) {
     case 'help': case '?': showHelp();break;
-    case 'ls': case 'ls .': list();break;
-    case 'cd': case 'cd ..': case 'cd ~': setPath('~');break;
-    case 'cd .': break;
-    case 'cd projects': case 'cd ./projects': case 'cd ~/projects':
-      setPath('~/projects');break;
-    case 'pwd': write('/Users/andrew'+path.slice(1));break;
-    case 'whoami': write('Andrew Deitrick · I build AI tools and code experiments.');break;
-    case 'contact': get('.shell-tools .message').click();break;
-    case guideCommand: case guide.hostname: case 'open guide': case 'guide':
-    case 'open projects/'+guide.hostname: case 'open ~/projects/'+guide.hostname:
-      (pane.classList.contains('zoomed') ? guide : dockGuide).click();
-      break;
-    case storyCommand: case 'story': case 'open storyortwo': case 'open story-or-two':
-    case 'open a story or two': case 'open a story or two.app':
-    case 'open projects/story': case 'open ~/projects/story':
-      story.click();
-      break;
+    case 'ls': case 'ls .': case 'ls -la': list();break;
+    case 'cd': case 'cd ..': case 'cd ~': case 'cd projects':
+      write('There is nowhere to go but down. ').append(action('work','work'));break;
+    case 'pwd': write('/Users/andrew');break;
+    case question: case 'about': case 'about andrew': whoami();break;
+    case 'contact': case 'email': case 'hire andrew': case 'sudo hire andrew':
+      get('.shell-tools .message').click();break;
+    case 'x': case 'twitter': case 'follow': get('.shell-tools .x-app').click();break;
+    case 'work': case 'projects': visit('projects');break;
+    case 'guide': case 'open guide': case 'pip': case 'duck': dockGuide.click();break;
+    case 'story': case 'open story': case 'a story or two': visit('story');break;
     case 'clear':
       intro.hidden=true;
       log.replaceChildren();
@@ -297,7 +271,7 @@ input.addEventListener('keydown',e=>{
     cursor=Math.max(0,Math.min(commands.length,cursor+(e.key==='ArrowDown'?1:-1)));
     input.value=commands[cursor]??draft;
   } else if(e.key==='Tab' && input.value && !e.shiftKey) {
-    const options=['cd projects','cd ..','ls',guideCommand,'open guide',storyCommand,'help','whoami','pwd','clear','contact'];
+    const options=['whoami','work','guide','story','contact','help','ls','pwd','clear'];
     const match=options.filter(v=>v.startsWith(input.value));
     if(match.length===1 && match[0]!==input.value) {
       e.preventDefault();
@@ -313,15 +287,7 @@ function showTerminal() {
   pane.hidden=false;
   if(!complete) dispatch('skipintro');
 }
-function showProjects() {
-  showTerminal();
-  if(path!=='~/projects') run('cd projects');
-  if(terminal.classList.contains('used') || intro.hidden) run('ls');
-  else {
-    follow();
-    guide.focus({preventScroll:true});
-  }
-}
+const showWork=()=>visit('projects');
 function minimize() {
   pane.hidden=true;
   if(!pane.classList.contains('zoomed')) get('#restore').focus({preventScroll:true});
@@ -352,13 +318,13 @@ get('.window-title').ondblclick=zoom;
 get('#restore').onclick=()=>{ showTerminal(); shell.focus({preventScroll:true}); };
 get('#help').onclick=()=>command('help');
 get('#trash').onclick=()=>command('clear');
-get('#show-files').onclick=get('#projects-folder').onclick=showProjects;
+get('#show-files').onclick=get('#projects-folder').onclick=showWork;
 const menus={
   system:[['About Andrew',()=>command('whoami')],['Contact Andrew',()=>command('contact')],['Back to top',()=>location.hash='top']],
-  app:[['Show Terminal',showTerminal],['Projects',showProjects],['Hide Terminal',minimize]],
+  app:[['Show Terminal',showTerminal],['See the work',showWork],['Hide Terminal',minimize]],
   shell:[['New session',replayTyping],['List files',()=>command('ls')],['Working directory',()=>command('pwd')]],
   edit:[['Clear command',()=>{ showTerminal(); input.value=''; input.focus({preventScroll:true}); }],['Clear screen',()=>command('clear')]],
-  view:[['Zoom',zoom],['Show projects',showProjects]],
+  view:[['Zoom',zoom],['See the work',showWork]],
   window:[['Minimize',minimize],['Zoom',zoom],['Bring to front',showTerminal]]
 };
 function hideMenu() {

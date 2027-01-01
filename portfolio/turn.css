@@ -12,7 +12,7 @@
   height:calc(var(--travel) + var(--stage));
   pointer-events:none;
 }
-#projects { outline:none; position:absolute; top:var(--travel); width:100%; height:1px }
+#computer { outline:none; position:absolute; top:var(--travel); width:100%; height:1px }
 .turn-frame {
   position:sticky; top:0; height:var(--stage);
   isolation:isolate; overflow:clip;
