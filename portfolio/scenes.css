@@ -1,0 +1,238 @@
+/* The work, below the desk. Each scene holds one viewport while its lines
+   scroll past. scene.js sets --show on a line and the cast does the rest. */
+@font-face {
+  font-family:"Caveat"; font-weight:650; font-display:swap;
+  src:url(assets/hand.woff2?v=38) format("woff2");
+}
+@font-face {
+  font-family:"Young Serif"; font-display:swap;
+  src:url(assets/tale.woff2?v=39) format("woff2");
+}
+.scene { position:relative; --voice:cursive; --voice-weight:650; --edge:clamp(1.7rem,4.6svh,2.9rem) }
+.scene:focus { outline:none }
+/* The stage travels on a rail as tall as the scene and leaves with it.
+   Only the stage clips: Safari would also cut the torn edges off a scene. */
+.rail { position:absolute; inset:0; pointer-events:none }
+.stage { position:sticky; top:0; height:100svh; overflow:hidden; overflow:clip }
+/* Fetch lettering only once a visitor is close. */
+.pip:is(.near,.still) { --voice:"Caveat",cursive }
+.story-scene:is(.near,.still) { --voice:"Young Serif",Georgia,serif; --voice-weight:400 }
+
+/* Pip's scenes. Every pose is drawn at the same scale: --u is one pixel
+   of the artwork. */
+.pip {
+  --gold:#ffcf5c; --paper:#fff8e7;
+  --u:min(.073svh,.0465vw);
+  --ground:9svh;
+  background:#0b0906;
+}
+/* The front of the desk. It covers the crop of the keyboard above. */
+.pip[data-act=guide] { background:linear-gradient(#050608,#0b0906 60svh) }
+.desk-edge {
+  position:absolute; inset:0 0 auto; height:var(--edge);
+  background:linear-gradient(#8b98a5,#3c4650 5%,#232a32 16%,#12161b 78%,#08090b);
+  box-shadow:0 1.1rem 2.6rem #000c;
+}
+.floor {
+  position:absolute; inset:auto 0 0; height:calc(var(--ground) + 1.1svh);
+  background:url(assets/floor.svg?v=38) center top/max(100%,70rem) 1.5rem no-repeat;
+}
+.duck-spot { position:absolute; z-index:2; left:0; bottom:var(--ground); width:0; height:0; will-change:transform }
+/* The seven chapter openers, photographed from the guide. */
+.pages { list-style:none; margin:0; padding:0 }
+.pages li {
+  --tall:61svh;
+  position:absolute; left:0; top:13svh; width:calc(var(--tall) * .75); height:var(--tall);
+  background:#f7f0e6; border-radius:3px; visibility:hidden; transform-origin:50% 90%;
+  box-shadow:0 1.4rem 3rem #000a, 0 0 0 1px #0003; will-change:transform;
+}
+.pages img { width:100%; height:100%; object-fit:cover; object-position:top; border-radius:inherit; filter:brightness(.93) }
+/* A warm lamp follows him around. */
+.duck-spot::before {
+  content:""; position:absolute; width:calc(var(--u) * 1900); aspect-ratio:1;
+  left:0; bottom:calc(var(--u) * 340); transform:translate(-50%,50%);
+  background:radial-gradient(closest-side,#ffb63624,#ffa21c0f 52%,transparent);
+}
+.duck-body { position:absolute; left:0; bottom:0; width:0; height:0 }
+.duck-body img {
+  position:absolute; bottom:0; left:0; max-width:none; height:auto; visibility:hidden;
+  width:calc(var(--u) * var(--w)); transform:translateX(calc(-1 * var(--center)));
+  user-select:none; -webkit-user-select:none;
+}
+/* --center marks his body, ignoring dust, sparkles and the page. */
+.scene img:not([src]) { opacity:0 }
+.duck-body .hang    { --w:560; --center:42% }
+.duck-body .run     { --w:960; --center:56% }
+.duck-body .margins { --w:1000; --center:50% }
+.duck-body .moved   { --w:690; --center:46% }
+.duck-body .proud   { --w:735; --center:47% }
+.pip:is(:not([data-pose]),[data-pose=hang]) .hang,
+.pip[data-pose=run] .run, .pip[data-pose=margins] .margins,
+.pip[data-pose=moved] .moved, .pip[data-pose=proud] .proud { visibility:visible }
+.poke {
+  position:absolute; left:0; bottom:0; transform:translateX(-50%);
+  width:calc(var(--u) * 560); height:calc(var(--u) * 700);
+  padding:0; border:0; background:none; border-radius:2rem;
+  cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent;
+}
+.poke:focus-visible { outline-color:var(--gold) }
+.remark {
+  position:absolute; z-index:3; left:0; bottom:calc(var(--u) * 790); width:max-content; max-width:min(17rem,70vw);
+  padding:.55rem 1.1rem .65rem; border-radius:1.3rem; background:var(--paper); color:#5d3603;
+  border:2px solid #9c6209; font:650 1.45rem/1.08 var(--voice); text-align:center; text-wrap:balance;
+  transform:translateX(-50%) rotate(-1.5deg);
+}
+.remark:empty { display:none }
+.pip[data-pose=hang] .remark { bottom:auto; top:.8rem }
+.pip[data-pose=margins] .remark { bottom:calc(var(--u) * 800) }
+
+/* Lines sit opposite whoever is on stage. */
+.beat { position:relative; height:152svh; pointer-events:none }
+.beat.long { height:330svh }
+.beat:last-child { height:132svh }
+.pip[data-act=farewell] .beat:last-child { height:100svh }
+.beat-copy {
+  position:sticky; top:0; height:100svh; width:43vw;
+  margin-left:var(--gutter); padding-bottom:4svh;
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  opacity:var(--show,1);
+}
+.beat.right .beat-copy { margin-left:auto; margin-right:var(--gutter) }
+.beat-copy > * { pointer-events:auto }
+.away .beat-copy > * { pointer-events:none }
+.beat-copy:focus-within { opacity:1 }
+.quip {
+  font:var(--voice-weight) clamp(2.9rem,min(6.1vw,11svh),8.5rem)/.9 var(--voice);
+  letter-spacing:-.025em; color:var(--paper); text-wrap:balance;
+}
+.beat :is(h3,h2:not(.quip)) { margin:1.9rem 0 0; font-size:clamp(1.2rem,1.65vw,2.2rem); font-weight:600; line-height:1.2; letter-spacing:-.035em }
+.beat-copy > p:not(.quip,.aside) { color:#cfc6b6; font-size:clamp(1rem,1.22vw,1.65rem); line-height:1.5; max-width:25em; margin-top:.55rem }
+.beat h2 + p:not(.aside) { margin-top:1.5rem !important }
+.aside { font:650 clamp(1.65rem,1.8vw,2.4rem)/1.1 var(--voice); color:var(--gold); margin-top:1.35rem }
+.go { display:inline-block; margin-top:1.15rem; padding-block:.3rem; font-weight:600; font-size:clamp(1.1rem,1.25vw,1.6rem); color:var(--gold); border-bottom:2px solid #ffcf5c66 }
+.go:hover, .go:focus-visible { color:#ffe6a6; border-color:currentColor }
+.pip :is(.go,.links a):focus-visible { outline-color:var(--gold) }
+.links { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem 1.5rem; margin-top:1.5rem; font-weight:500 }
+.links a { padding-block:.5rem }
+.links .outline { color:#1d1303; background:var(--gold); border-color:transparent; padding:.63em 1.45em; font-weight:600 }
+.links .outline:hover { background:#ffe09a }
+.links a:not(.outline):hover { color:var(--gold) }
+
+/* Idle movement. The scroll position places him, these keep him alive. */
+.duck-body img { transform-origin:var(--center) 100% }
+.pip[data-pose=hang].onstage:not(.falling) .duck-body { animation:sway 3.4s ease-in-out infinite alternate; transform-origin:0 calc(var(--u) * -540) }
+.pip[data-pose=margins] .margins { animation:page-up .42s cubic-bezier(.2,1.35,.5,1) }
+.pip.onstage:is([data-pose=proud],[data-pose=moved]):not(.falling) .duck-body { animation:land .36s ease-out, breathe 2.9s .36s ease-in-out infinite alternate }
+@keyframes sway { from { rotate:-3.2deg } to { rotate:3.2deg } }
+@keyframes page-up { from { clip-path:inset(0 -5% 100%); translate:0 45% } to { clip-path:inset(-20% -5% 0); translate:0 0 } }
+@keyframes land { 0% { scale:1.14 .8 } 55% { scale:.96 1.05 } 100% { scale:1 } }
+@keyframes breathe { from { scale:1 } to { scale:1.008 1.017 } }
+
+/* One column: lines above, Pip below. He runs off one side and back on. */
+@media (max-aspect-ratio:1/1) {
+  .pip { --u:min(.086vw,.05svh); --ground:6svh }
+  .beat.beat .beat-copy {
+    width:auto; max-width:40rem; margin-inline:var(--gutter); justify-content:flex-start;
+    padding-top:calc(var(--edge) + 4.5svh);
+  }
+  /* His first line sits under his head until he lets go. */
+  .beat.beat.under .beat-copy { padding-top:calc(var(--edge) + var(--u) * 560 + 3svh) !important }
+  .quip { font-size:clamp(2.1rem,min(11.6vw,8.6svh),6rem) }
+  .beat :is(h3,h2:not(.quip)) { margin-top:1.1rem; font-size:clamp(1.15rem,2.9vw,1.7rem) }
+  .beat-copy > p:not(.quip,.aside) { font-size:clamp(1rem,2.2vw,1.3rem); line-height:1.42; margin-top:.4rem }
+  .beat h2 + p:not(.aside) { margin-top:1rem !important }
+  .aside { font-size:clamp(1.4rem,3.4vw,2rem); margin-top:.7rem }
+  .go { margin-top:.65rem }
+  .links { margin-top:.9rem; gap:.2rem 1.2rem }
+  .pip[data-act=farewell] .beat:last-child .aside { display:none }
+  /* Keep his remarks off the links above him. */
+  .pip[data-pose=margins] .remark { bottom:calc(var(--u) * 50) }
+  .pip[data-pose=moved] .remark { bottom:calc(var(--u) * 650) }
+  .pip[data-pose=proud] .remark {
+    left:auto; right:calc(var(--u) * 320); bottom:calc(var(--u) * 130); transform:rotate(-1.5deg);
+    max-width:calc(64vw - var(--u) * 320 - .6rem); font-size:1.28rem; padding-inline:.7rem;
+  }
+}
+@media (max-height:32rem) and (min-aspect-ratio:1/1) {
+  .beat-copy { width:44vw }
+  .pip[data-act=farewell] .beat:last-child .beat-copy { width:54vw }
+  .quip { font-size:clamp(1.9rem,min(6.1vw,11svh),3.5rem) }
+  .beat-copy > p:not(.quip,.aside) { line-height:1.38 }
+  .beat :is(h3,h2:not(.quip)) { margin-top:.8rem }
+  .aside { margin-top:.6rem; font-size:1.35rem }
+  .pip[data-act=farewell] .beat:last-child .aside { display:none }
+  .links { margin-top:.7rem; gap:.2rem .8rem }
+  .beat h2 + p:not(.aside) { margin-top:.8rem !important }
+}
+@media (max-height:32rem) and (min-aspect-ratio:1/1) and (max-width:40rem) {
+  .beat .quip { font-size:1.95rem }
+  .beat-copy > p:not(.quip,.aside), .links { font-size:.9rem }
+  .links .outline { padding-inline:.95em }
+  .links a[href="#top"] { display:none }
+}
+@media (max-width:24rem) {
+  .pip { --u:min(.086vw,.042svh) }
+  .pip[data-act=farewell] .beat.beat:last-child .beat-copy { padding-top:calc(var(--edge) + 2svh) }
+  .links a[href="#top"] { display:none }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pip .duck-body, .pip .duck-body img { animation:none !important }
+}
+
+/* A Story or Two, on the paper and in the ink of its icon. */
+.story-scene {
+  --paper:#fbf6ec; --ink:#1f2d24; --rust:#c5562f;
+  z-index:2; background:var(--paper); color:var(--ink); color-scheme:light;
+}
+/* Torn from the same pad as the page Pip hides behind. */
+.story-scene::before, .story-scene::after {
+  content:""; position:absolute; inset:auto 0 calc(100% - 3px); height:clamp(1.6rem,3vw,2.9rem);
+  background:url(assets/torn.svg?v=39) center/100% 100%; pointer-events:none;
+}
+.story-scene::after { inset:calc(100% - 3px) 0 auto; transform:scaleY(-1) }
+.tale { position:absolute; inset:0; width:100%; height:100% }
+.tale :is(.mark,.ink-fill) { fill:var(--ink) }
+.tale .mark { stroke:var(--ink); stroke-width:1 }
+.tale .line { fill:none; stroke-linecap:round; stroke-linejoin:round }
+.tale .hair { stroke:var(--ink); stroke-width:8 }
+.tale .paper { stroke:var(--paper); stroke-width:6 }
+.tale .paper-fill { fill:var(--paper) }
+.tale .blush { fill:var(--rust); opacity:.85 }
+.tale .ground { stroke:var(--ink); stroke-width:2.5; opacity:.32 }
+#thread { stroke:var(--rust); stroke-width:5.5 }
+.star { fill:var(--rust); opacity:0 }
+#tile { fill:#fffdf7; stroke:#1f2d241f; stroke-width:2; opacity:0 }
+.story-scene .quip { color:var(--ink); font-size:clamp(2.5rem,min(5.1vw,9.4svh),7rem); line-height:1.02; letter-spacing:-.035em }
+.story-scene .beat-copy > p:not(.quip) { color:#4b5a50 }
+.story-scene .go { color:var(--ink); border-color:var(--rust) }
+.story-scene .go:hover, .story-scene .go:focus-visible { color:var(--rust); border-color:currentColor }
+.story-scene :focus-visible { outline-color:var(--rust) }
+.story-scene .beat.long { height:236svh }
+.beat.beat.center .beat-copy {
+  width:auto; margin-inline:var(--gutter); padding-top:12svh; align-items:center; justify-content:flex-start; text-align:center;
+}
+.beat.center .beat-copy > p:not(.quip) { margin-top:1.2rem; max-width:34em; font-size:clamp(1.05rem,1.5vw,2rem); text-wrap:balance }
+/* Listening is hard to do sitting still. */
+.tale .bob { transform-box:fill-box; transform-origin:50% 100% }
+.onstage .tale #child .bob { animation:eager .92s ease-in-out infinite alternate }
+.onstage .tale #elder .bob { animation:breathe-in 2.7s ease-in-out infinite alternate }
+.onstage.framed .tale .bob { animation:none }
+.onstage .tale .eyes { transform-box:fill-box; transform-origin:50% 55%; animation:blink-slow 4.6s infinite }
+.onstage .tale #child .eyes { animation-delay:-1.7s }
+@keyframes eager { from { transform:rotate(-2.4deg) scale(1.03,.97) } to { transform:rotate(2.8deg) scale(.98,1.03) } }
+@keyframes breathe-in { from { transform:none } to { transform:scale(1.008,1.016) } }
+@keyframes blink-slow { 0%,95%,100% { transform:none } 97.5% { transform:scaleY(.08) } }
+@media (max-aspect-ratio:1/1) {
+  .story-scene .quip { font-size:clamp(2rem,min(10.2vw,7.4svh),5.4rem) }
+  .beat.beat.center .beat-copy { padding-top:11svh; max-width:none }
+  .beat.center .beat-copy > p:not(.quip) { margin-top:.8rem }
+  .pages li { --tall:min(54svh,112vw); top:15svh }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tale :is(.bob,.eyes) { animation:none !important }
+}
+
+/* Plain text when a script is unavailable. */
+.still :is(.rail,.desk-edge,.beat.long:empty), .still .under .aside { display:none }
+.still .beat { height:auto !important }
+.still .beat-copy { position:static; height:auto; padding-block:14svh }

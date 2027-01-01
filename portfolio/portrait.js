@@ -123,7 +123,7 @@ function start() {
       shoulder.paint(shoulderPose,reduced.matches);
       if(shoulderPose!==targetShoulder) schedule();
     }
-    const destination=progress<1 ? '#machine' : body.hidden ? '#projects' : '#torso';
+    const destination=progress<1 ? '#machine' : body.hidden ? '#computer' : '#torso';
     if(explore.hash!==destination) explore.hash=destination;
     revealBody(clamp((y-hold)/pullback));
     if(opening || current!==target) schedule();
@@ -136,7 +136,7 @@ function start() {
   }
   function refit() {
     // Measure both canvases in the original photo's coordinates, even
-    // when the page is opened at #projects or resized halfway through.
+    // when the page is opened at #computer or resized halfway through.
     // The static view can temporarily hide the animation during a slow load.
     if (!hero.clientHeight || !face.offsetWidth) return;
     figure.style.transform='none';

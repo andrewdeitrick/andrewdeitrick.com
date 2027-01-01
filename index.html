@@ -20,18 +20,19 @@
   <link rel="preload" href="/portfolio/assets/machine.webp?v=33" as="image">
   <link rel="preload" href="/portfolio/assets/sans.woff2?v=33" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/style.css?v=33">
-  <link rel="stylesheet" href="/portfolio/workspace.css?v=37">
-  <link rel="stylesheet" href="/portfolio/turn.css?v=37">
+  <link rel="stylesheet" href="/portfolio/workspace.css?v=39">
+  <link rel="stylesheet" href="/portfolio/turn.css?v=39">
+  <link rel="stylesheet" href="/portfolio/scenes.css?v=39">
   <link rel="stylesheet" href="/portfolio/contact.css?v=35">
   <script defer src="/portfolio/contact.js?v=35"></script>
   <script type="importmap">
     {"imports":{"/portfolio/vendor/three.core.min.js":"/portfolio/vendor/three.core.min.js?v=33"}}
   </script>
-  <link rel="modulepreload" href="/portfolio/turn.js?v=37">
-  <link rel="modulepreload" href="/portfolio/portrait.js?v=36">
+  <link rel="modulepreload" href="/portfolio/turn.js?v=39">
+  <link rel="modulepreload" href="/portfolio/portrait.js?v=39">
   <style>
     /* Keep the project and contact links available even if a CDN returns empty files. */
-    html:not(.basic) #basic-view, .basic .passage { display:none }
+    html:not(.basic) #basic-view, .basic :is(.passage,.scene) { display:none }
     .basic body { margin:0; background:#030509; color:#f5f9ff; font:1rem/1.5 system-ui,sans-serif }
     #basic-view {
       display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -51,8 +52,15 @@
       const styles = [...document.querySelectorAll('link[rel="stylesheet"][href^="/portfolio/"]')];
       if (styles.some(link => !link.sheet?.cssRules.length)) throw Error('Missing portfolio styles');
       // The Terminal can run with the static photo while portrait assets load.
-      import('/portfolio/portrait.js?v=36').catch(error => console.warn('Using the static portrait.', error));
-      const turn = await import('/portfolio/turn.js?v=37');
+      import('/portfolio/portrait.js?v=39').catch(error => console.warn('Using the static portrait.', error));
+      // Without its script a scene keeps its words and loses its cast.
+      for (const [file, scenes] of [['pip', '.pip'], ['story', '.story-scene']]) {
+        import(`/portfolio/${file}.js?v=39`).catch(error => {
+          console.warn(`The ${file} scene is unavailable.`, error);
+          document.querySelectorAll(scenes).forEach(scene => scene.classList.add('still'));
+        });
+      }
+      const turn = await import('/portfolio/turn.js?v=39');
       if (!turn.ready) throw Error('Incomplete workspace');
       root.classList.remove('basic');
     } catch (error) {
@@ -90,7 +98,7 @@
                 <a class="outline" href="#contact" aria-haspopup="dialog">Contact</a>
               </nav>
             </header>
-            <a href="#projects" class="explore"><i></i>Scroll</a>
+            <a href="#computer" class="explore"><i></i>Scroll</a>
             <a class="social" href="https://x.com/dbmigrate" aria-label="Follow @dbmigrate on X">
               <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.1 8.15L23.25 22h-6.54l-5.12-6.72L5.7 22H2.55l7.56-8.64L2.1 2h6.7l4.63 6.1ZM17.73 20h1.73L7.86 3.9H6Z"/></svg>
               Follow @dbmigrate
@@ -102,10 +110,10 @@
       </section>
 
       <div class="turn">
-        <div id="projects" tabindex="-1"></div>
+        <div id="computer" tabindex="-1"></div>
         <div class="turn-frame">
           <div class="rig">
-          <section class="workstation" aria-label="Interactive projects" inert>
+          <section class="workstation" aria-label="Andrew’s computer" inert>
             <div class="monitor">
               <div class="desktop">
                 <div class="menubar" aria-label="Desktop menu">
@@ -138,35 +146,23 @@
                     <button type="button" id="skip" aria-label="Skip typing">Skip</button>
                     <button type="button" id="replay" aria-label="Replay typing" hidden>Replay</button>
                   </div>
-                  <section id="terminal" aria-label="Project terminal">
+                  <section id="terminal" aria-label="Terminal">
                     <div id="shell" tabindex="0" aria-label="Terminal output">
                       <div id="intro">
                         <div id="login"></div>
-                        <div class="command active"><span class="dir">~</span><span id="cmd-cd"></span></div>
-                        <div class="command" hidden><span class="dir">~/projects</span><span id="cmd-ls"></span></div>
-                        <div id="project-list" class="directory" hidden>
-                          <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer"
-                             aria-label="aipoignantguide.com — A(i) Poignant Guide to Vibe Coding (opens in a new tab)">
-                            <svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#duck"/></svg>
-                            aipoignantguide.com
-                            <svg class="glyph external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-                          </a>
-                          <p>Illustrated guide to vibe coding</p>
-                          <a class="story" href="https://apps.apple.com/app/a-story-or-two/id6793670965" target="_blank" rel="noopener noreferrer"
-                             aria-label="A Story or Two on the App Store (opens in a new tab)">
-                            <img src="/portfolio/assets/a-story-or-two.png" width="56" height="56" alt="">
-                            A Story or Two
-                            <svg class="glyph external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-                          </a>
-                          <p>Record family stories on iPhone</p>
+                        <div class="command active"><span class="dir">~</span><span id="cmd-whoami"></span></div>
+                        <div id="whoami" class="whoami" hidden>
+                          <p class="name">Andrew <span>Deitrick</span></p>
+                          <p>I build software and AI tools. Fifteen-plus years in, from payment systems to a duck with opinions.</p>
                         </div>
+                        <a class="psst" href="#projects">pip: psst, the work is down here ↓</a>
                       </div>
                       <div id="history" role="log" aria-label="Command history"></div>
                       <form id="shell-form" hidden>
-                        <label class="dir" for="prompt">~/projects</label>
+                        <label class="dir" for="prompt">~</label>
                         <span class="entry">
                           <input id="prompt" aria-label="Terminal command" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="160" enterkeyhint="go" placeholder=" ">
-                          <span id="suggestion" aria-hidden="true">open guide</span>
+                          <span id="suggestion" aria-hidden="true">work</span>
                         </span>
                         <button type="submit" aria-label="Run command" title="Run command">
                           <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m5-5-5 5 5 5"/></svg>
@@ -176,14 +172,14 @@
                   </section>
                 </div>
                 <nav class="shell-tools" aria-label="Dock">
-                  <button type="button" id="show-files" class="finder" aria-label="Show projects" data-tip="Show projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#finder"/></svg></button>
+                  <button type="button" id="show-files" class="finder" aria-label="See the work" data-tip="See the work"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#finder"/></svg></button>
                   <a href="#top" class="browser" aria-label="Back to top" data-tip="Back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#browser"/></svg></a>
                   <a href="#contact" aria-haspopup="dialog" class="message" aria-label="Send a message" data-tip="Send a message"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#mail"/></svg></a>
                   <a href="https://x.com/dbmigrate" class="x-app" aria-label="Follow @dbmigrate on X" data-tip="Follow @dbmigrate on X"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#social"/></svg></a>
                   <button type="button" id="restore" class="terminal" aria-label="Terminal" data-tip="Terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#terminal"/></svg></button>
-                  <a class="guide" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Open A(i) Poignant Guide in a new tab" data-tip="A(i) Poignant Guide"><svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#duck"/></svg></a>
-                  <a class="story" href="https://apps.apple.com/app/a-story-or-two/id6793670965" target="_blank" rel="noopener noreferrer" aria-label="Open A Story or Two on the App Store in a new tab" data-tip="A Story or Two"><img src="/portfolio/assets/a-story-or-two.png" width="56" height="56" alt=""></a>
-                  <button type="button" id="projects-folder" class="folder" aria-label="Projects folder" data-tip="Projects folder"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#folder"/></svg></button>
+                  <a class="guide" href="#projects" aria-label="A(i) Poignant Guide, further down the page" data-tip="A(i) Poignant Guide"><svg class="duck" viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#duck"/></svg></a>
+                  <a class="story" href="#story" aria-label="A Story or Two, further down the page" data-tip="A Story or Two"><img src="/portfolio/assets/a-story-or-two.png" width="56" height="56" alt=""></a>
+                  <button type="button" id="projects-folder" class="folder" aria-label="Projects" data-tip="Projects"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#folder"/></svg></button>
                   <button type="button" id="trash" class="trash" aria-label="Clear terminal" data-tip="Clear terminal"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/portfolio/assets/dock.svg?v=37#trash"/></svg></button>
                 </nav>
                 <div role="status" aria-atomic="true">
@@ -222,6 +218,136 @@
         </div>
       </div>
     </div>
+    <section class="scene pip" id="projects" data-act="guide" data-pose="hang" tabindex="-1" aria-label="A(i) Poignant Guide to Vibe Coding">
+      <div class="desk-edge" aria-hidden="true"></div>
+      <div class="rail"><div class="stage">
+        <div class="floor" aria-hidden="true"></div>
+        <ol class="pages" aria-label="Chapters">
+          <li><img data-src="/portfolio/assets/guide-0.webp?v=39" width="660" height="880" alt="Chapter Zero: Before the Cursor Blinked" draggable="false"></li>
+          <li><img data-src="/portfolio/assets/guide-1.webp?v=39" width="660" height="880" alt="Chapter One: Your First Conversation" draggable="false"></li>
+          <li><img data-src="/portfolio/assets/guide-2.webp?v=39" width="660" height="880" alt="Chapter Two: Context Is Everything (No, Actually)" draggable="false"></li>
+          <li><img data-src="/portfolio/assets/guide-3.webp?v=39" width="660" height="880" alt="Chapter Three: The Loop" draggable="false"></li>
+          <li><img data-src="/portfolio/assets/guide-4.webp?v=39" width="660" height="880" alt="Chapter Four: Agents in the Wild" draggable="false"></li>
+          <li><img data-src="/portfolio/assets/guide-5.webp?v=39" width="660" height="880" alt="Chapter Five: When It Gets It Wrong, aka: You’re Absolutely Right" draggable="false"></li>
+          <li><img data-src="/portfolio/assets/guide-6.webp?v=39" width="660" height="880" alt="Chapter Six: What You Actually Built" draggable="false"></li>
+        </ol>
+        <div class="duck-spot">
+          <div class="duck-body" aria-hidden="true">
+            <img class="hang" data-src="/portfolio/assets/pip-hang.webp?v=39" width="610" height="612" alt="" draggable="false">
+            <img class="run" data-src="/portfolio/assets/pip-run.webp?v=38" width="928" height="710" alt="" draggable="false">
+            <img class="margins" data-src="/portfolio/assets/pip-margins.webp?v=38" width="1092" height="850" alt="" draggable="false">
+            <img class="proud" data-src="/portfolio/assets/pip-proud.webp?v=38" width="716" height="753" alt="" draggable="false">
+          </div>
+          <button type="button" class="poke" aria-label="Poke Pip"></button>
+          <p class="remark" role="status"></p>
+        </div>
+      </div></div>
+      <div class="beat right under early">
+        <div class="beat-copy">
+          <h2 class="quip">That was a lot.</h2>
+          <p>The scales. The glowing eyes. The hands. I’m Pip, a rubber duck, and I’ll show you what Andrew actually makes.</p>
+          <p class="aside">Keep scrolling. My feet are slipping.</p>
+        </div>
+      </div>
+      <div class="beat long"></div>
+      <div class="beat">
+        <div class="beat-copy">
+          <p class="quip">He wrote a book. I&nbsp;wrote the margins.</p>
+          <h3>A(i) Poignant Guide to Vibe Coding</h3>
+          <p>Seven illustrated chapters on building software with AI. Examples in Ruby, complaints by me.</p>
+          <a class="go" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Read the guide (opens in a new tab)">Read the guide <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene story-scene" id="story" tabindex="-1" aria-label="A Story or Two">
+      <div class="rail"><div class="stage">
+        <svg class="tale" aria-hidden="true">
+          <filter id="lift" x="-15%" y="-10%" width="130%" height="135%"><feDropShadow dx="0" dy="22" stdDeviation="13" flood-color="#1f2d24" flood-opacity=".2"/></filter>
+          <g id="camera">
+            <path class="line ground" d="M-1400 1H3600"/>
+            <rect id="tile" filter="url(#lift)" x="-350" y="-350" width="700" height="700" rx="158"/>
+            <g transform="translate(0 -600)">
+              <path id="thread" class="line" d="M402 412q8-16 16 0t16 0q8-34 16 0t16 0q8-20 16 0t16 0C525 412 520 600 552 600L612 600V556C612 536 638 536 638 556V600H572V508H550L628 440L656 464V432H674V480L706 508H684V600C712 600 730 600 752 598L772 598L776 545C742 548 736 506 766 500C762 456 822 452 826 492C862 494 858 548 818 546C806 547 794 544 786 540L784 598C806 600 830 600 846 600H868L850 568H922V452C896 500 878 530 862 554H922V452L978 554H922V568H1000L980 600H868q14 12 28 0t28 0t28 0t28 0t28 0t28 0C1075 600 1072 500 1084 470C1050 420 1080 350 1140 350C1108 378 1112 440 1158 452C1132 472 1100 474 1084 470C1100 520 1120 490 1150 488q7-14 14 0t14 0q7-28 14 0t14 0q7-12 14 0t14 0"/>
+              <path class="star" d="M1196 391Q1198.3 401.7 1209 404Q1198.3 406.3 1196 417Q1193.7 406.3 1183 404Q1193.7 401.7 1196 391Z"/><path class="star" d="M1036 421Q1037.6 428.4 1045 430Q1037.6 431.6 1036 439Q1034.4 431.6 1027 430Q1034.4 428.4 1036 421Z"/><path class="star" d="M1212 343Q1213.3 348.7 1219 350Q1213.3 351.3 1212 357Q1210.7 351.3 1205 350Q1210.7 348.7 1212 343Z"/>
+            </g>
+            <g id="child"><g class="bob"><g transform="translate(-245 -501)">
+              <path class="mark" d="M245 198C297 198 336 245 336 310C336 400 280 482 196 501A9 9 0 0 1 190 484C240 462 270 415 270 367C270 361 268 360 264 362C255 365 247 367 237 367C192 367 159 330 159 283C159 236 197 198 245 198Z"/>
+              <g class="face">
+                <path class="line hair" d="M238 202q-20-24-12-52M247 199q-2-32 15-54M257 201q12-20 33-24"/>
+                <g class="eyes"><circle class="paper-fill" cx="220" cy="274" r="23"/><circle class="paper-fill" cx="282" cy="274" r="23"/><circle class="ink-fill" cx="228" cy="275" r="11"/><circle class="ink-fill" cx="290" cy="275" r="11"/></g>
+                <ellipse class="blush" cx="196" cy="314" rx="14" ry="9"/><ellipse class="blush" cx="309" cy="312" rx="12" ry="9"/>
+                <path class="paper-fill" d="M234 315q20 32 40 0z"/>
+              </g>
+            </g></g></g>
+            <g id="elder"><g class="bob"><g transform="translate(-245 -501)">
+              <path class="mark" d="M245 198C297 198 336 245 336 310C336 400 280 482 196 501A9 9 0 0 1 190 484C240 462 270 415 270 367C270 361 268 360 264 362C255 365 247 367 237 367C192 367 159 330 159 283C159 236 197 198 245 198Z"/>
+              <g class="face">
+                <path class="line hair" d="M228 203q-22-16-10-38M242 199q-6-28 18-36M256 200q6-20 28-18"/>
+                <path class="line paper" style="stroke-width:9" d="M194 243q20-17 42-7M268 236q22-9 40 8"/>
+                <g class="eyes"><circle class="paper-fill" cx="228" cy="284" r="7"/><circle class="paper-fill" cx="293" cy="284" r="7"/></g>
+                <path class="line paper" style="stroke-width:5" d="M248 284a27 27 0 1 0-54 0a27 27 0 1 0 54 0M314 284a27 27 0 1 0-54 0a27 27 0 1 0 54 0M248 279q6-6 12 0M194 280l-26-9"/>
+                <ellipse class="mouth paper-fill" cx="262" cy="336" rx="15" ry="4"/>
+              </g>
+            </g></g></g>
+          </g>
+        </svg>
+      </div></div>
+      <div class="beat center">
+        <div class="beat-copy">
+          <h2 class="quip">“Tell me a story.”</h2>
+          <p>It usually starts like that.</p>
+        </div>
+      </div>
+      <div class="beat center long">
+        <div class="beat-copy">
+          <p class="quip">“When I was your age…”</p>
+          <p>Somebody in your family has one that only they can tell.</p>
+        </div>
+      </div>
+      <div class="beat right">
+        <div class="beat-copy">
+          <p class="quip">Now it’s yours to keep.</p>
+          <h3>A Story or Two</h3>
+          <p>An iPhone app for recording family stories.</p>
+          <a class="go" href="https://apps.apple.com/app/a-story-or-two/id6793670965" target="_blank" rel="noopener noreferrer" aria-label="View on the App Store: A Story or Two (opens in a new tab)">View on the App Store <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene pip" id="about" data-act="farewell" data-pose="moved" tabindex="-1" aria-label="About Andrew">
+      <div class="rail"><div class="stage">
+        <div class="floor" aria-hidden="true"></div>
+        <div class="duck-spot">
+          <div class="duck-body" aria-hidden="true">
+            <img class="moved" data-src="/portfolio/assets/pip-moved.webp?v=38" width="725" height="653" alt="" draggable="false">
+            <img class="run" data-src="/portfolio/assets/pip-run.webp?v=38" width="928" height="710" alt="" draggable="false">
+            <img class="proud" data-src="/portfolio/assets/pip-proud.webp?v=38" width="716" height="753" alt="" draggable="false">
+          </div>
+          <button type="button" class="poke" aria-label="Poke Pip"></button>
+          <p class="remark" role="status"></p>
+        </div>
+      </div></div>
+      <div class="beat right">
+        <div class="beat-copy">
+          <p class="quip">I’m not crying. I’m a bath toy.</p>
+          <p class="aside">Anyway. That’s the work.</p>
+        </div>
+      </div>
+      <div class="beat">
+        <div class="beat-copy">
+          <p class="quip">He explains everything to me first.</p>
+          <h2>Andrew Deitrick</h2>
+          <p>Fifteen-plus years of software, from payment systems to AI. He’s also taught 300+ new engineers. I sat through every lecture.</p>
+          <div class="links">
+            <a class="outline" href="#contact" aria-haspopup="dialog">Contact Andrew</a>
+            <a href="https://x.com/dbmigrate">Follow @dbmigrate</a>
+            <a href="#top">Back to top</a>
+          </div>
+          <p class="aside">Tell him the duck sent you.</p>
+        </div>
+      </div>
+    </section>
     <section id="basic-view" aria-label="Portfolio">
       <img src="/portfolio/assets/hybrid.webp?v=33" alt="" width="1254" height="1254" style="height:auto" onerror="this.hidden=true">
       <h1>Andrew Deitrick</h1>

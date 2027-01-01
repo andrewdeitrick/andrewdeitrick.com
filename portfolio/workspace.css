@@ -101,34 +101,29 @@
 #shell-form,.command { display:flex; align-items:baseline; min-height:1.52em }
 .dir { color:#77daff; flex:none; font-weight:650; margin-right:1ch }
 .dir::before { content:"➜"; color:#6ae8a2; margin-right:.95ch; font-family:Menlo,monospace }
-#cmd-cd,#cmd-ls { white-space:pre }
-#cmd-cd b,#cmd-ls,.command b { font-weight:550; color:#8ceabd }
+#cmd-whoami { white-space:pre }
+#cmd-whoami.known { font-weight:550; color:#8ceabd }
 .command.active::after,.entry:has(:placeholder-shown:not(:focus))::after {
   content:""; width:.57em; height:1.14em; display:inline-block;
   background:#cfedff; animation:blink 1.15s steps(1) infinite;
 }
 .command.active::after { align-self:center }
 @keyframes blink { 55% { opacity:0 } }
-.directory {
-  display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:center;
-  column-gap:1.4ch; margin:.06em 0 .2em; animation:listed .21s ease-out;
+/* The answer. The name is set like the mark: white, then ice. */
+.whoami { margin:.35em 0 .55em; animation:listed .21s ease-out }
+.whoami .name {
+  font:650 clamp(2rem,min(6.6cqw,15cqh),3.9rem)/1 "DM Sans",system-ui,sans-serif;
+  letter-spacing:-.055em; margin-bottom:.28em;
 }
+.whoami .name span { color:var(--ice) }
+.whoami p:not(.name) { color:#d3dae6; max-width:44ch; line-height:1.42 }
 @keyframes listed { from { opacity:0; transform:translateY(3px) } }
-.directory a {
-  display:inline-flex; align-items:center; justify-self:start;
-  color:var(--ice); font-weight:700; padding:.09em 0; gap:.54ch;
-}
 .duck { transform-origin:50% 90%; pointer-events:none }
 .story img { border-radius:22.5%; pointer-events:none }
-.directory :is(.duck,.story img) { width:1.28em; height:1.28em; flex:none }
-.directory .external { width:.78em; height:.78em; fill:none }
-.directory a:hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
-.directory p { color:#9ba5bb; font-size:.9em }
-.directory p::before { content:"# " }
-@container (max-width:37rem) {
-  .directory { grid-template-columns:minmax(0,1fr) }
-  .directory p { margin-bottom:.28em }
-}
+#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
+/* Pip writes to the terminal once the question is answered. */
+.psst { display:inline-block; color:#ffd36b; font-size:.9em; margin:.12em 0 .3em }
+#whoami[hidden] + .psst { display:none }
 #shell-form { align-items:center }
 .entry { position:relative; flex:1; min-width:0 }
 #prompt { width:100%; color:white; caret-color:#95eaff; height:1.48em }
@@ -148,6 +143,7 @@
 #history .command { min-height:0 }
 .output { color:#cad0dc; margin:.1em 0 .45em }
 .output button,.output a { color:var(--ice); justify-content:flex-start }
+.files { display:flex; gap:2.2em }
 .help { display:grid; grid-template-columns:max-content 1fr; gap:.22em 1.3em }
 .shell-tools {
   position:absolute; width:max-content; left:50%; transform:translateX(-50%); bottom:1.5%;
@@ -190,15 +186,12 @@
   .menubar { font-size:.76rem }
   #login { font-size:.79rem; text-overflow:ellipsis; overflow:hidden }
   #terminal { font-size:1rem }
-  .directory p { font-size:.82rem }
   .help { grid-template-columns:1fr; gap:0; font-size:.9rem }
   .help span { margin-bottom:.35rem }
   .shell-tools [data-tip]:first-child::before { left:-.32rem; transform:none }
   .shell-tools [data-tip]:nth-last-child(-n+2)::before { left:auto; right:-.32rem; transform:none }
 }
 @container (max-width:23rem) {
-  #shell-form { display:grid; grid-template-columns:minmax(0,1fr) auto }
-  #shell-form .dir { grid-column:1/-1 }
   .window-title .process { display:none }
   .window-title { max-width:37% }
   .lights { gap:.34rem }
@@ -211,10 +204,9 @@
   #login { display:none }
   .terminal-bar { min-height:1.57rem }
   #shell { padding:.32rem .5rem }
-  #shell-form { display:flex }
   #terminal { line-height:1.27; font-size:.875rem }
   #shell-form,.command { min-height:1.35em }
-  .directory p { display:none }
+  .whoami p:not(.name), .psst { display:none }
   .shell-tools { padding:.15rem .36rem .24rem }
   .console { inset:1.65rem 2% 2.45rem }
   .window-title .geometry { display:none }
@@ -260,7 +252,7 @@
 }
 @media(prefers-reduced-motion:reduce) {
   #visit-notice { transform:none !important }
-  .directory, .command.active::after, .entry::after { animation:none !important }
+  .whoami, .command.active::after, .entry::after { animation:none !important }
 }
 #visit-notice:focus-within { animation-play-state:paused }
 @media(hover:hover) {
@@ -272,10 +264,8 @@
 }
 .mobile #prompt { font-size:max(16px,1em) }
 .mobile #shell-form button { padding:.42em .55em }
-.mobile .directory a { min-height:2.1em }
 .mobile #shell { -webkit-text-size-adjust:100%; text-size-adjust:100% }
 @container (max-height:23rem) {
-  .mobile .directory a { min-height:1.55em }
   .mobile #shell-form button { padding:.2em .4em }
 }
 /* Leave room to type even with the landscape keyboard open. */
