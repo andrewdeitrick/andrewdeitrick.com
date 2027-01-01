@@ -20,8 +20,9 @@
   <link rel="preload" href="/portfolio/assets/machine.webp?v=33" as="image">
   <link rel="preload" href="/portfolio/assets/sans.woff2?v=33" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/portfolio/style.css?v=33">
-  <link rel="stylesheet" href="/portfolio/workspace.css?v=37">
+  <link rel="stylesheet" href="/portfolio/workspace.css?v=38">
   <link rel="stylesheet" href="/portfolio/turn.css?v=37">
+  <link rel="stylesheet" href="/portfolio/pip.css?v=38">
   <link rel="stylesheet" href="/portfolio/contact.css?v=35">
   <script defer src="/portfolio/contact.js?v=35"></script>
   <script type="importmap">
@@ -31,7 +32,7 @@
   <link rel="modulepreload" href="/portfolio/portrait.js?v=36">
   <style>
     /* Keep the project and contact links available even if a CDN returns empty files. */
-    html:not(.basic) #basic-view, .basic .passage { display:none }
+    html:not(.basic) #basic-view, .basic :is(.passage,.pip) { display:none }
     .basic body { margin:0; background:#030509; color:#f5f9ff; font:1rem/1.5 system-ui,sans-serif }
     #basic-view {
       display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -52,6 +53,11 @@
       if (styles.some(link => !link.sheet?.cssRules.length)) throw Error('Missing portfolio styles');
       // The Terminal can run with the static photo while portrait assets load.
       import('/portfolio/portrait.js?v=36').catch(error => console.warn('Using the static portrait.', error));
+      // Without its script Pip steps aside and the section reads as plain text.
+      import('/portfolio/pip.js?v=38').catch(error => {
+        console.warn('Pip is unavailable.', error);
+        document.querySelector('.pip').classList.add('still');
+      });
       const turn = await import('/portfolio/turn.js?v=37');
       if (!turn.ready) throw Error('Incomplete workspace');
       root.classList.remove('basic');
@@ -160,6 +166,7 @@
                           </a>
                           <p>Record family stories on iPhone</p>
                         </div>
+                        <a class="psst" href="#pip">pip: psst, keep scrolling ↓</a>
                       </div>
                       <div id="history" role="log" aria-label="Command history"></div>
                       <form id="shell-form" hidden>
@@ -222,6 +229,59 @@
         </div>
       </div>
     </div>
+    <section class="pip" id="pip" aria-label="Pip the duck on what Andrew makes">
+      <div class="desk-edge" aria-hidden="true"></div>
+      <div class="pip-stage">
+        <div class="floor" aria-hidden="true"></div>
+        <div class="duck-spot">
+          <div class="duck-body" aria-hidden="true">
+            <img class="hang" data-src="/portfolio/assets/pip-hang.webp?v=38" width="610" height="612" alt="" draggable="false">
+            <img class="run" data-src="/portfolio/assets/pip-run.webp?v=38" width="928" height="710" alt="" draggable="false">
+            <img class="margins" data-src="/portfolio/assets/pip-margins.webp?v=38" width="1092" height="850" alt="" draggable="false">
+            <img class="moved" data-src="/portfolio/assets/pip-moved.webp?v=38" width="725" height="653" alt="" draggable="false">
+            <img class="proud" data-src="/portfolio/assets/pip-proud.webp?v=38" width="716" height="753" alt="" draggable="false">
+          </div>
+          <button type="button" class="poke" aria-label="Poke Pip"></button>
+          <p class="remark" role="status"></p>
+        </div>
+      </div>
+      <div class="beat">
+        <div class="beat-copy">
+          <h2 class="quip">That was a lot.</h2>
+          <p>The scales. The glowing eyes. The hands. I’m Pip, a rubber duck, and I’ll just tell you what Andrew makes.</p>
+          <p class="aside">Keep scrolling. My feet are slipping.</p>
+        </div>
+      </div>
+      <div class="beat">
+        <div class="beat-copy">
+          <p class="quip">He wrote a book. I&nbsp;wrote the margins.</p>
+          <h3>A(i) Poignant Guide to Vibe Coding</h3>
+          <p>Seven illustrated chapters on building software with AI. Examples in Ruby, complaints by me.</p>
+          <a class="go" href="https://aipoignantguide.com/" target="_blank" rel="noopener noreferrer" aria-label="Read the guide (opens in a new tab)">Read the guide <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="beat">
+        <div class="beat-copy">
+          <p class="quip">I’m not crying. I’m a bath toy.</p>
+          <h3>A Story or Two</h3>
+          <p>An iPhone app for recording family stories. Go ask someone about theirs.</p>
+          <a class="go" href="https://apps.apple.com/app/a-story-or-two/id6793670965" target="_blank" rel="noopener noreferrer" aria-label="View on the App Store: A Story or Two (opens in a new tab)">View on the App Store <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="beat">
+        <div class="beat-copy">
+          <p class="quip">He explains everything to me first.</p>
+          <h3>Andrew Deitrick</h3>
+          <p>Fifteen-plus years of software, from payment systems to AI. He’s also taught 300+ new engineers. I sat through every lecture.</p>
+          <div class="links">
+            <a class="outline" href="#contact" aria-haspopup="dialog">Contact Andrew</a>
+            <a href="https://x.com/dbmigrate">Follow @dbmigrate</a>
+            <a href="#top">Back to top</a>
+          </div>
+          <p class="aside">Tell him the duck sent you.</p>
+        </div>
+      </div>
+    </section>
     <section id="basic-view" aria-label="Portfolio">
       <img src="/portfolio/assets/hybrid.webp?v=33" alt="" width="1254" height="1254" style="height:auto" onerror="this.hidden=true">
       <h1>Andrew Deitrick</h1>

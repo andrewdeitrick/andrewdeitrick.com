@@ -125,6 +125,9 @@
 .directory a:hover,#history button:hover,#history a:hover { color:#d6f6ff; text-decoration:underline }
 .directory p { color:#9ba5bb; font-size:.9em }
 .directory p::before { content:"# " }
+/* Pip writes to the terminal once the projects are listed. */
+.psst { display:inline-block; color:#ffd36b; font-size:.9em; margin:.12em 0 .3em }
+#project-list[hidden] + .psst { display:none }
 @container (max-width:37rem) {
   .directory { grid-template-columns:minmax(0,1fr) }
   .directory p { margin-bottom:.28em }
@@ -214,7 +217,7 @@
   #shell-form { display:flex }
   #terminal { line-height:1.27; font-size:.875rem }
   #shell-form,.command { min-height:1.35em }
-  .directory p { display:none }
+  .directory p, .psst { display:none }
   .shell-tools { padding:.15rem .36rem .24rem }
   .console { inset:1.65rem 2% 2.45rem }
   .window-title .geometry { display:none }
